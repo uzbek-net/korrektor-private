@@ -26,10 +26,37 @@ const TO_SORT: [&str; 11] = [
   ("ch č")
 ];
 
+const FROM_SORT: [&str; 10] = [
+  ("Ğ G‘"),
+  ("ğ g‘"),
+  ("Ŏ O‘"),
+  ("ŏ o‘"),
+  ("Š Sh"),
+  ("Ö SH"),
+  ("š sh"),
+  ("Č Ch"),
+  ("Ü CH"),
+  ("č ch")
+];
+
 pub fn to_sortable(text: String) -> String {
   let mut input: String = text;
 
   for pair in TO_SORT.into_iter() {
+    let pattern = pair.split_whitespace().next().unwrap();
+    let replacer = pair.split_whitespace().last().unwrap();
+
+    let re = Regex::new(pattern).unwrap();
+    input = re.replace_all(&input, replacer).as_ref().to_string();
+  };
+
+  input
+}
+
+pub fn from_sortable(text: String) -> String {
+  let mut input: String = text;
+
+  for pair in FROM_SORT.into_iter() {
     let pattern = pair.split_whitespace().next().unwrap();
     let replacer = pair.split_whitespace().last().unwrap();
 
@@ -48,5 +75,11 @@ mod as_tests {
   fn to_sortable_test() {
     let result = to_sortable("G'g' O'o' ShSHsh ChCHch ʻʼ'‘’‛′ʽ`".to_string());
     assert_eq!(result, "Ğğ Ŏŏ ŠÖš ČÜč ʼʼʼʼʼʼʼʼʼ");
+  }
+
+  #[test]
+  fn from_sortable_test() {
+    let result = from_sortable("Ğğ Ŏŏ ŠÖš ČÜč".to_string());
+    assert_eq!(result, "G‘g‘ O‘o‘ ShSHsh ChCHch");
   }
 }
