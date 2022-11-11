@@ -1,3 +1,9 @@
+#[macro_use]
+extern crate lazy_static;
+
+pub  mod  alphabetic_sort;
+
+/*
 pub fn add(left: usize, right: usize) -> usize {
     left + right
 }
@@ -12,3 +18,4 @@ mod tests {
         assert_eq!(result, 4);
     }
 }
+*/
