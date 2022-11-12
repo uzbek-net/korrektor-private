@@ -69,10 +69,17 @@ pub fn from_sortable(text: String) -> String {
 
 pub  fn  usort(string1: &str, string2: &str) -> i8 {
   let  mut result = 0;
-  let length = std::cmp::min(string1.len(), string2.len());
-  for i in 0..=length {
-    let char1 = string1.chars().nth(i).unwrap();
-    let char2 = string2.chars().nth(i).unwrap();
+  let length = std::cmp::min(string1.len()-1, string2.len()-1);
+
+  for i in 0..length {
+    let char1 = match string1.chars().nth(i) {
+      Some(char) => char,
+      None => panic!("Error in usort: no char at the index {i} in &str: {string1}")
+    };
+    let char2 = match  string2.chars().nth(i){
+      Some(char) => char,
+      None => panic!("Error in usort: no char at the index {i} in &str: {string2}")
+    };
 
     let mut value1 = 0;
     let mut value2 = 0;
@@ -80,27 +87,61 @@ pub  fn  usort(string1: &str, string2: &str) -> i8 {
     if is_exceptioned(char1) {
       value1 = get_exceptioned_value(char1);
     } else {
-      value1 = CHAR_ORDER.iter().position(|&r| r == char1.to_string()).unwrap();
+      value1 = match CHAR_ORDER.iter().position(|&r| r == char1.to_string()) {
+        Some(num) => num,
+        None => panic!("Error in usort: char {char1} is not found and can not be sorted")
+      }
     }
 
     if is_exceptioned(char2) {
       value2 = get_exceptioned_value(char2);
     } else {
-      value2 = CHAR_ORDER.iter().position(|&r| r == char2.to_string()).unwrap();
+      value2 = match CHAR_ORDER.iter().position(|&r| r == char2.to_string()){
+        Some(num) => num,
+        None => panic!("Error in usort: char {char2} is not found can not be sorted")
+      }
     }
 
-    result = match value1.cmp(&value2) {
-        std::cmp::Ordering::Less =>  1,
-        std::cmp::Ordering::Greater => -1,
+    match value1.cmp(&value2) {
+        std::cmp::Ordering::Less =>  return -1,
+        std::cmp::Ordering::Greater => return 1,
         std::cmp::Ordering::Equal => continue,
     };
   }
 
   result = match (string1.len()).cmp(&string2.len()) {
-    std::cmp::Ordering::Less =>  1,
-    std::cmp::Ordering::Greater => -1,
+    std::cmp::Ordering::Less =>  -1,
+    std::cmp::Ordering::Greater => 1,
     std::cmp::Ordering::Equal => 0,
   };
+
+  result
+}
+
+pub  fn  get_sorted_text(text: String) -> String {
+  let sortable = &to_sortable(text);
+  let mut sortable = sortable.split_whitespace();
+
+  let len = sortable.clone().count();
+
+  for i in 0..len - 1 {
+    let mut first = sortable.nth(i).unwrap();
+    let mut second = sortable.nth(i + 1).unwrap();
+
+    match usort(first, second) {
+      1 => {
+        std::mem::swap(&mut first, &mut second);
+      },
+      _ => continue,
+    }
+  }
+
+  let  mut result = String::new();
+  let  word_vector: Vec<&str> = sortable.collect();
+  for word in word_vector {
+    result.push_str("{word}\n");
+  }
+  result = from_sortable(result);
 
   result
 }
@@ -145,4 +186,18 @@ mod as_tests {
     assert_eq!(get_exceptioned_value('Ö'), 55);
     assert_eq!(get_exceptioned_value('Ü'), 56);
   }
+
+  #[test]
+  fn usort_test() {
+    assert_eq!(usort("čiroyli", "čilonzor"), 1);
+    assert_eq!(usort("čiroyli", "čiroyli"), 0);
+    assert_eq!(usort("čilonzor", "čiroyli"), -1);
+}
+
+  /*#[test]
+  fn get_sorted_text_test() {
+    let  input = String::from("G'ozal chiroyli estafeta o'zbek chilonzor");
+    let  output = String::from("estafeta\nchilonzor\nchhiroyli\no'zbek\nG‘ozal");
+    assert_eq!(get_sorted_text(input), output)
+  }*/
 }
