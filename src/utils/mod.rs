@@ -10,51 +10,51 @@ const EXCEPTION_CHAR: [&str; 2] = [
   ("Ü 56"),
 ];
 
-pub  fn  usort(string1: &str, string2: &str) -> i8 {
-  let  mut result = 0;
+pub fn usort(string1: &str, string2: &str) -> i8 {
+  let mut result = 0;
   let length = std::cmp::min(string1.len(), string2.len());
   for i in 0..=length {
-    let char1 = string1.chars().nth(i).unwrap();
-    let char2 = string2.chars().nth(i).unwrap();
+	let char1 = string1.chars().nth(i).unwrap();
+	let char2 = string2.chars().nth(i).unwrap();
 
-    let mut value1 = 0;
-    let mut value2 = 0;
+	let mut value1 = 0;
+	let mut value2 = 0;
 
-    if is_exceptioned(char1) {
-      value1 = get_exceptioned_value(char1);
-    } else {
-      value1 = CHAR_ORDER.iter().position(|&r| r == char1.to_string()).unwrap();
-    }
+	if is_exceptioned(char1) {
+	  value1 = get_exceptioned_value(char1);
+	} else {
+	  value1 = CHAR_ORDER.iter().position(|&r| r == char1.to_string()).unwrap();
+	}
 
-    if is_exceptioned(char2) {
-      value2 = get_exceptioned_value(char2);
-    } else {
-      value2 = CHAR_ORDER.iter().position(|&r| r == char2.to_string()).unwrap();
-    }
+	if is_exceptioned(char2) {
+	  value2 = get_exceptioned_value(char2);
+	} else {
+	  value2 = CHAR_ORDER.iter().position(|&r| r == char2.to_string()).unwrap();
+	}
 
-    result = match value1.cmp(&value2) {
-      std::cmp::Ordering::Less =>  1,
-      std::cmp::Ordering::Greater => -1,
-      std::cmp::Ordering::Equal => continue,
-    };
+	result = match value1.cmp(&value2) {
+	  std::cmp::Ordering::Less => 1,
+	  std::cmp::Ordering::Greater => -1,
+	  std::cmp::Ordering::Equal => continue,
+	};
   }
 
   result = match (string1.len()).cmp(&string2.len()) {
-    std::cmp::Ordering::Less =>  1,
-    std::cmp::Ordering::Greater => -1,
-    std::cmp::Ordering::Equal => 0,
+	std::cmp::Ordering::Less => 1,
+	std::cmp::Ordering::Greater => -1,
+	std::cmp::Ordering::Equal => 0,
   };
 
   result
 }
 
-fn  is_exceptioned(value: char) -> bool {
+fn is_exceptioned(value: char) -> bool {
   if value == 'Ö' || value == 'Ü' { return true; }
 
   false
 }
 
-fn  get_exceptioned_value(value: char) -> usize {
+fn get_exceptioned_value(value: char) -> usize {
   if value == 'Ö' { return 55; }
   if value == 'Ü' { return 56; }
 
