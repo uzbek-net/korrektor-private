@@ -7,10 +7,10 @@ const CHAR_ORDER: [&str; 128] = [
   "А", "Б", "Д", "Г", "Д", "Е", "Ё", "Ж", "З", "И", "Й", "К", "Л", "М", "Н", "О", "П", "Р", "С", "Т", "У", "Ф", "Х", "Ц", "Ч", "Ш", "Ъ", "Ь", "Э", "Ю", "Я", "Ў", "Қ", "Ғ", "Ҳ"
 ];
 
-const EXCEPTION_CHAR: [&str; 2] = [
-  ("Ö 55"),
-  ("Ü 56"),
-];
+// const EXCEPTION_CHAR: [&str; 2] = [
+//   ("Ö 55"),
+//   ("Ü 56"),
+// ];
 
 const TO_SORT: [&str; 11] = [
   ("G[ʻʼ'‘’‛′ʽ`] Ğ"),
@@ -68,7 +68,6 @@ pub fn from_sortable(text: String) -> String {
 }
 
 pub fn usort(string1: &str, string2: &str) -> i8 {
-  let mut result = 0;
   let length = std::cmp::min(string1.len() - 1, string2.len() - 1);
 
   for i in 0..length {
@@ -109,13 +108,11 @@ pub fn usort(string1: &str, string2: &str) -> i8 {
 	};
   }
 
-  result = match (string1.len()).cmp(&string2.len()) {
+  match (string1.len()).cmp(&string2.len()) {
 	std::cmp::Ordering::Less => -1,
 	std::cmp::Ordering::Greater => 1,
 	std::cmp::Ordering::Equal => 0,
-  };
-
-  result
+  }
 }
 
 pub fn get_sorted_text(text: String) -> String {
@@ -125,7 +122,7 @@ pub fn get_sorted_text(text: String) -> String {
   from_sortable(sorted_intermediate)
 }
 
-fn sort_sortable(text: &String) -> String {
+fn sort_sortable(text: &str) -> String {
   let mut sortable: Vec<&str> = text.split_whitespace().collect();
   let mut len = sortable.len();
 
@@ -135,9 +132,7 @@ fn sort_sortable(text: &String) -> String {
 	for i in 0..len - 1 {
 	  match usort(sortable[i], sortable[i + 1]) {
 		1 => {
-		  let temp = sortable[i + 1];
-		  sortable[i + 1] = sortable[i];
-		  sortable[i] = temp;
+		  sortable.swap(i, i+1);
 		  sorted = false;
 		}
 		_ => continue,
