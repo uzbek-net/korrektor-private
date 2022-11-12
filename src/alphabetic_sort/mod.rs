@@ -120,26 +120,30 @@ pub  fn  usort(string1: &str, string2: &str) -> i8 {
 
 pub  fn  get_sorted_text(text: String) -> String {
   let sortable = &to_sortable(text);
-  let mut sortable = sortable.split_whitespace();
+  let mut sortable: Vec<&str> = sortable.split_whitespace().collect();
+  let mut len = sortable.len();
 
-  let len = sortable.clone().count();
-
-  for i in 0..len - 1 {
-    let mut first = sortable.nth(i).unwrap();
-    let mut second = sortable.nth(i + 1).unwrap();
-
-    match usort(first, second) {
-      1 => {
-        std::mem::swap(&mut first, &mut second);
-      },
-      _ => continue,
+  let  mut sorted = false;
+  while !sorted {
+    sorted = true;
+    for i in 0..len - 1 {
+      match usort(sortable[i], sortable[i+1]) {
+        1 => {
+          let  temp = sortable[i+1];
+          sortable[i+1] = sortable[i];
+          sortable[i] = temp;
+          sorted = false;
+        },
+        _ => continue,
+      }
     }
+    len -= 1;
   }
 
   let  mut result = String::new();
-  let  word_vector: Vec<&str> = sortable.collect();
-  for word in word_vector {
-    result.push_str("{word}\n");
+  for word in sortable {
+    result.push_str(word);
+    result.push('\n');
   }
   result = from_sortable(result);
 
@@ -194,10 +198,10 @@ mod as_tests {
     assert_eq!(usort("čilonzor", "čiroyli"), -1);
 }
 
-  /*#[test]
+  #[test]
   fn get_sorted_text_test() {
-    let  input = String::from("G'ozal chiroyli estafeta o'zbek chilonzor");
-    let  output = String::from("estafeta\nchilonzor\nchhiroyli\no'zbek\nG‘ozal");
+    let  input = String::from("G‘ozal estafeta chilonzor o'zbek chiroyli");
+    let  output = String::from("estafeta\no‘zbek\nchilonzor\nchiroyli\nG‘ozal\n");
     assert_eq!(get_sorted_text(input), output)
-  }*/
+  }
 }
