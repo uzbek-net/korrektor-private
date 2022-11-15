@@ -1,4 +1,6 @@
 use regex::Regex;
+use fancy_regex::Regex as Fancy_re;
+use pcre::Pcre;
 
 /*const  MODIFIERS: [&str; 5] = [
   ("r\"\\b[A-Z]+[a-z]+[A-Z]+[a-z]*(\\b)|(\\b)[A-Z]{2,}[a-z]*\\b\":"),
@@ -19,6 +21,12 @@ const  CORRECT: [&str; 9] = [
   ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR) $1-$2"),
   ("(\\d{3,4})\\s+(yil|YIL|y\\.) $1-$2"),
 ];
+
+/*const  OTHER: [&str; 3] = [
+  ("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)/i $0"),
+  ("\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]/i $0"),
+  ("(?!〈.*)@(?!.*\\-\\-|.*\\-$)[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}(?!.*〉) $0")
+];*/
 
 pub  fn  remove_modifiers(text: String) -> String {
   let  mut input = text;
@@ -64,6 +72,35 @@ pub  fn  correct(text: String) -> String {
   input
 }
 
+pub  fn  correct_other(text: String) -> String{
+  let mut input: String = text;
+
+  let  mut re: Pcre =  Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)/i").unwrap();
+  let  matches = match  re.exec(&input){
+    None => return String::new(),
+    Some(m) => m
+  };
+
+  // let re = Fancy_re::new(r"\b(?:(?:https?|ftp|file|ssh):\/\/|www\.|ftp\.)[-A-Z0-9+&@#\/%=~_|$?!:,.]*[A-Z0-9+&@#\/%=~_|$]/i").unwrap();
+  // input = re.replace_all(&input, "〈$0〉").as_ref().to_string();
+
+  let re = Fancy_re::new(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
+  input = re.replace_all(&input, "〈$0〉").as_ref().to_string();
+
+  let  left = input.clone();
+  let re = Fancy_re::new(r"([^〈〉](?![^〈]*〉))+").unwrap();
+  let  captures = re.captures(&left).unwrap().unwrap();
+
+  let  thing = captures[0].to_string();
+  let  replacement = correct(thing);
+  input = re.replace(&input, replacement).as_ref().to_string();
+
+  /*let re = Regex::new("[〈〉]").unwrap();
+  input = re.replace_all(&input, "").as_ref().to_string();*/
+
+  input
+}
+
 #[cfg(test)]
 mod as_tests{
   use super::*;
@@ -76,5 +113,10 @@ mod as_tests{
   #[test]
   fn correct_test() {
 	assert_eq!(correct(String::from("2022-йил 12 yanvar")), String::from("2022 йил 12-yanvar"));
+  }
+
+  #[test]
+  fn correct_other_test() {
+	assert_eq!(correct_other(String::from("@nyanpasu nyan@mail.uz https://nyan.com go'zal")), String::from("@nyanpasu nyan@mail.uz https://nyan.com go‘zal"));
   }
 }
