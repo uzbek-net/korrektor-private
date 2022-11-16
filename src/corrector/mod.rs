@@ -75,16 +75,21 @@ pub  fn  correct(text: String) -> String {
 pub  fn  correct_other(text: String) -> String{
   let mut input: String = text;
 
-  let  mut re: Pcre =  Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)/i").unwrap();
-  let  matches = match  re.exec(&input){
-    None => return String::new(),
-    Some(m) => m
-  };
+  let  mut re: Pcre =  Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)").unwrap();
+  let  matches =   re.matches(&input);
+
+  let  mut replaced = input.clone();
+
+  for m in matches {
+    let  captured = String::from(m.group(0));
+    let  replacement = String::from("〈") + &*captured + "〉";
+    replaced = replaced.replace(&captured, &replacement);
+  }
 
   // let re = Fancy_re::new(r"\b(?:(?:https?|ftp|file|ssh):\/\/|www\.|ftp\.)[-A-Z0-9+&@#\/%=~_|$?!:,.]*[A-Z0-9+&@#\/%=~_|$]/i").unwrap();
   // input = re.replace_all(&input, "〈$0〉").as_ref().to_string();
 
-  let re = Fancy_re::new(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
+  /*let re = Fancy_re::new(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
   input = re.replace_all(&input, "〈$0〉").as_ref().to_string();
 
   let  left = input.clone();
@@ -93,12 +98,12 @@ pub  fn  correct_other(text: String) -> String{
 
   let  thing = captures[0].to_string();
   let  replacement = correct(thing);
-  input = re.replace(&input, replacement).as_ref().to_string();
+  input = re.replace(&input, replacement).as_ref().to_string();*/
 
   /*let re = Regex::new("[〈〉]").unwrap();
   input = re.replace_all(&input, "").as_ref().to_string();*/
 
-  input
+  replaced
 }
 
 #[cfg(test)]
@@ -117,6 +122,6 @@ mod as_tests{
 
   #[test]
   fn correct_other_test() {
-	assert_eq!(correct_other(String::from("@nyanpasu nyan@mail.uz https://nyan.com go'zal")), String::from("@nyanpasu nyan@mail.uz https://nyan.com go‘zal"));
+	assert_eq!(correct_other(String::from("@nyanpasu nyan@mail.uz nya@mail.uz https://nyan.com go'zal @whatever")), String::from("@nyanpasu nyan@mail.uz https://nyan.com go‘zal"));
   }
 }
