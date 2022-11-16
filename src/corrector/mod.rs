@@ -75,6 +75,7 @@ pub  fn  correct(text: String) -> String {
 pub  fn  correct_other(text: String) -> String{
   let mut input: String = text;
 
+  //  wrap mail addresses with brackets
   let  mut re: Pcre =  Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)").unwrap();
   let  matches =   re.matches(&input);
 
@@ -86,22 +87,41 @@ pub  fn  correct_other(text: String) -> String{
     replaced = replaced.replace(&captured, &replacement);
   }
 
-  // let re = Fancy_re::new(r"\b(?:(?:https?|ftp|file|ssh):\/\/|www\.|ftp\.)[-A-Z0-9+&@#\/%=~_|$?!:,.]*[A-Z0-9+&@#\/%=~_|$]/i").unwrap();
-  // input = re.replace_all(&input, "〈$0〉").as_ref().to_string();
+  // wrap URLs with brackets
+  input = replaced.clone();
+  let  mut re: Pcre =  Pcre::compile(r"\b(?:(?:https?|ftp|file|ssh):\/\/|www\.|ftp\.)[-A-Z0-9+&@#\/%=~_|$?!:,.]*[A-Z0-9+&@#\/%=~_|$]").unwrap();
+  let  matches =   re.matches(&input);
+
+  for m in matches {
+    let  captured = String::from(m.group(0));
+    let  replacement = String::from("〈") + &*captured + "〉";
+    replaced = replaced.replace(&captured, &replacement);
+  }
+
+  // wrap usernames
+  input = replaced.clone();
+  let  mut re: Pcre =  Pcre::compile(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
+  let  matches =  re.matches(&input);
+
+  for m in matches {
+    let  captured = String::from(m.group(0));
+    let  replacement = String::from("〈") + &*captured + "〉";
+    replaced = replaced.replace(&captured, &replacement);
+  }
 
   /*let re = Fancy_re::new(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
-  input = re.replace_all(&input, "〈$0〉").as_ref().to_string();
+  replaced = re.replace_all(&replaced, "〈$0〉").as_ref().to_string();*/
 
-  let  left = input.clone();
+  /*let  left = replaced.clone();
   let re = Fancy_re::new(r"([^〈〉](?![^〈]*〉))+").unwrap();
   let  captures = re.captures(&left).unwrap().unwrap();
 
   let  thing = captures[0].to_string();
   let  replacement = correct(thing);
-  input = re.replace(&input, replacement).as_ref().to_string();*/
+  replaced = re.replace(&replaced, replacement).as_ref().to_string();*/
 
   /*let re = Regex::new("[〈〉]").unwrap();
-  input = re.replace_all(&input, "").as_ref().to_string();*/
+  replaced = re.replace_all(&replaced, "").as_ref().to_string();*/
 
   replaced
 }
@@ -122,6 +142,6 @@ mod as_tests{
 
   #[test]
   fn correct_other_test() {
-	assert_eq!(correct_other(String::from("@nyanpasu nyan@mail.uz nya@mail.uz https://nyan.com go'zal @whatever")), String::from("@nyanpasu nyan@mail.uz https://nyan.com go‘zal"));
+	assert_eq!(correct_other(String::from("@nyanpasu nyan@mail.uz nya@mail.uz https://nyan.com go'zal @nya")), String::from("@nyanpasu nyan@mail.uz nya@mail.uz https://nyan.com go‘zal"));
   }
 }
