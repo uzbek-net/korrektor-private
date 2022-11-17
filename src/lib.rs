@@ -1,5 +1,7 @@
 #![allow(unused_assignments)]
 
+extern crate core;
+
 pub mod alphabetic_sort;
 pub mod utils;
 pub mod transliterator;
