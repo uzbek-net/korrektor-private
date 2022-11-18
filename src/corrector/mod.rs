@@ -88,7 +88,7 @@ pub fn correct_other(text: String) -> String {
 
   // wrap URLs with brackets
   input = replaced.clone();
-  let mut re: Pcre = Pcre::compile(r"\b(?:(?:https?|ftp|file|ssh):\/\/|www\.|ftp\.)[-A-Z0-9+&@#\/%=~_|$?!:,.]*[A-Z0-9+&@#\/%=~_|$]").unwrap();
+  let mut re: Pcre = Pcre::compile(r"(?i)\b(?:(?:https?|ftp|file|ssh):\/\/|www\.|ftp\.)[-A-Z0-9+&@#\/%=~_|$?!:,.]*[A-Z0-9+&@#\/%=~_|$]").unwrap();
   let matches = re.matches(&input);
 
   for m in matches {
@@ -141,6 +141,6 @@ mod as_tests {
 
   #[test]
   fn correct_other_test() {
-	assert_eq!(correct_other(String::from("@nyanpasu nyan@mail.uz nya@mail.uz https://nyan.com go'zal @nya")), String::from("@nyanpasu nyan@mail.uz nya@mail.uz https://nyan.com go‘zal"));
+	assert_eq!(correct_other(String::from("@kiskis nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")), String::from("@nyanpasu nyan@mail.uz nya@mail.uz https://nyan.com go‘zal"));
   }
 }
