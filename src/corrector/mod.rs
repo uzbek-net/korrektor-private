@@ -1,5 +1,4 @@
 use regex::Regex;
-use fancy_regex::Regex as Fancy_re;
 use pcre::Pcre;
 
 /*const  MODIFIERS: [&str; 5] = [
