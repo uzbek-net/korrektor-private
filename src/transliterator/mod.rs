@@ -59,6 +59,11 @@ pub fn to_cyrillic(text: String) -> String {
 	}
   }
 
+  for (pattern, replacement) in translit_constants::POST_RETRANSLIT {
+	let re = regex::Regex::new(pattern).unwrap();
+	input = re.replace_all(&input, replacement).as_ref().to_string();
+  }
+
   input
 }
 
