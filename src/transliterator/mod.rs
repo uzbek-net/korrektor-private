@@ -1,6 +1,6 @@
 pub(crate) mod translit_constants;
 
-pub const TO_CYR: [(&str, &str); 20] = [
+pub const TO_CYR: [(&str, &str); 19] = [
   ("G[ʻʼ'‘’‛′ʽ`]", "Ғ"),
   ("g[ʻʼ'‘’‛′ʽ`]", "ғ"),
   ("O[ʻʼ'‘’‛′ʽ`]", "Ў"),
@@ -12,7 +12,7 @@ pub const TO_CYR: [(&str, &str); 20] = [
   ("\\bMЎT", "МЎЪТ"),
   ("\\bMўt", "Мўът"),
   ("\\bmўt", "мўът"),
-  ("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\\?\\!\\.0-9])(“|”|\")", "$1»"),
+  //("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\\?\\!\\.0-9])(“|”|\")", "$1»"),
   ("(“|”|\")([a-zA-Zа-яА-ЯўқғҳЎҚҒҲ0-9])", "«$2"),
   ("-da\\b", "dа"),
   ("-ku\\b", "ku"),
@@ -30,6 +30,8 @@ pub fn to_cyrillic(text: String) -> String {
 	let re = regex::Regex::new(pattern).unwrap();
 	input = re.replace_all(&input, replacement).as_ref().to_string();
   }
+  /* let re = regex::Regex::new("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\?\\!\\.0-9])(“|”|\")").unwrap();
+   input = re.replace_all(&input, "$1»").as_ref().to_string();*/
 
   // TODO: probably replace_parts needs to be implemented
   for (pattern, replacement) in translit_constants::PRE_RETRANSLIT {
@@ -39,10 +41,29 @@ pub fn to_cyrillic(text: String) -> String {
 
   // TODO: probably replace_words_l2c needs to be implemented
   for (pattern, replacement) in translit_constants::RETRANSLIT {
-	let corrected_pattern = String::from("\\b") + pattern;
-	/*let re = regex::Regex::new(&corrected_pattern).unwrap();
-	input = re.replace_all(&input, replacement).as_ref().to_string();*/
+	let wrapped = String::from("\\b") + pattern;
+
+	let text = input.clone();
+	let re = regex::Regex::new(&wrapped).unwrap();
+	for cap in re.captures_iter(&text) {
+	  if cap[0] == cap[0].to_string().to_lowercase() {
+		input = re.replace(&input, replacement).parse().unwrap();
+	  } else if cap[0] == cap[0].to_string().to_uppercase() {
+		input = re.replace(&input, replacement.to_uppercase()).parse().unwrap();
+	  }
+	  //else if cap[0] == cap[0] { }
+	}
   }
 
   input
+}
+
+#[cfg(test)]
+mod as_tests {
+  use crate::transliterator::to_cyrillic;
+
+  #[test]
+  fn to_cyrillic_test() {
+	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL g'ozal")), String::from("ғozal ҒOZAL ғozal"));
+  }
 }
