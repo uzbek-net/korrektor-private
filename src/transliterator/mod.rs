@@ -183,7 +183,7 @@ pub  fn  to(text: String, alphabet: &str) -> String {
 
 #[cfg(test)]
 mod as_tests {
-  use crate::transliterator::{to_cyrillic, to_latin};
+  use super::*;
 
   #[test]
   fn to_cyrillic_test() {

@@ -75,7 +75,7 @@ pub fn correct_other(text: String) -> String {
   let mut input: String = text;
 
   //  wrap mail addresses with brackets
-  let mut re: Pcre = Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)").unwrap();
+  let mut re: Pcre = Pcre::compile("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)").unwrap();
   let matches = re.matches(&input);
 
   let mut replaced = input.clone();
@@ -88,7 +88,7 @@ pub fn correct_other(text: String) -> String {
 
   // wrap URLs with brackets
   input = replaced.clone();
-  let mut re: Pcre = Pcre::compile(r"(?i)\b(?:(?:https?|ftp|file|ssh):\/\/|www\.|ftp\.)[-A-Z0-9+&@#\/%=~_|$?!:,.]*[A-Z0-9+&@#\/%=~_|$]").unwrap();
+  let mut re: Pcre = Pcre::compile("(?i)\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]").unwrap();
   let matches = re.matches(&input);
 
   for m in matches {
@@ -99,7 +99,7 @@ pub fn correct_other(text: String) -> String {
 
   // wrap usernames
   input = replaced.clone();
-  let mut re: Pcre = Pcre::compile(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
+  let mut re: Pcre = Pcre::compile("(?!〈.*)@(?!.*\\-\\-|.*\\-$)[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
   let matches = re.matches(&input);
 
   for m in matches {
@@ -107,9 +107,6 @@ pub fn correct_other(text: String) -> String {
 	let replacement = String::from("〈") + &*captured + "〉";
 	replaced = replaced.replace(&captured, &replacement);
   }
-
-  /*let re = Fancy_re::new(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
-  replaced = re.replace_all(&replaced, "〈$0〉").as_ref().to_string();*/
 
   /*let  left = replaced.clone();
   let re = Fancy_re::new(r"([^〈〉](?![^〈]*〉))+").unwrap();
