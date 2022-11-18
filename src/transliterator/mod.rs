@@ -46,6 +46,42 @@ pub  const  TO_CYR_CORRECT: [(&str, &str); 7] = [
   ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "$1-$2"),
 ];
 
+pub const PRE_TO_LATIN: [(&str, &str); 4] = [
+  ("\"([^\"]+)\"", "“$1”"),
+  ("«([^»]+)»", "“$1”"),
+  ("([ДЗН])ЪЮ", "$1YU"),
+  ("([дзн])ъю", "$1yu"),
+];
+
+pub  const  TO_LATIN: [(&str, &str); 26] =[
+ ("([A-Z])Ё|Ё([A-Z])", "$1YO$2" ),
+ ("Ё([a-z])|Ё(\\s+)|Ё", "Yo$1$2" ),
+ ("([A-Z])Ч|Ч([A-Z])", "$1CH$2" ),
+ ("Ч([a-z])|Ч(\\s+)|Ч", "Ch$1$2" ),
+ ("([A-Z])Ш|Ш([A-Z])", "$1SH$2" ),
+ ("Ш([a-z])|Ш(\\s+)|Ш", "Sh$1$2" ),
+ ("([A-Z])Ю|Ю([A-Z])", "$1YU$2" ),
+ ("Ю([a-z])|Ю(\\s+)|Ю", "Yu$1$2" ),
+ ("([A-Z])Я|Я([A-Z])", "$1YA$2" ),
+ ("Я([a-z])|Я(\\s+)|Я", "Ya$1$2" ),
+ ("([AOUЕI])Ц([AOUЕI])", "$1TS$2" ),
+ ("([aouеi])ц([aouеi])", "$1ts$2" ),
+ ("Ц", "S" ),
+ ("ц", "s" ),
+ ("([^\\w])Е([A-Z])|([AOUEI])Е([A-Z])|^Е([A-Z])", "$1$3YE$2$4$5" ),
+ ("([^\\w])Е([a-z])|([^\\w])Е([^\\w])|^Е([a-z])|^Е([^\\w])|([^\\w])Е/u", "$1$3$7Ye$2$4$5$6" ),
+ ("/Е", "E" ),
+ ("^е|([^\\w])е|([aouei])е", "$1$2ye" ),
+ ("е", "e" ),
+ ("[ʻʼ'‘’‛′ʽ`]+", "ʼ" ),
+ ("([go])[ʻ|ʼ|'|‘|’|‛|′|ʽ|`]", "$1‘" ),
+ ("ʻʼ", "ʻ" ),
+ ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR)", "$1-$2" ),
+ ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "$1-$2" ),
+ ("\\bnuqtai nazar", "nuqtayi nazar" ),
+ ("\\btarjimai hol", "tarjimayi hol" ),
+];
+
 pub fn to_cyrillic(text: String) -> String {
   let mut input = text;
 
@@ -110,12 +146,40 @@ pub fn to_cyrillic(text: String) -> String {
   input
 }
 
+pub  fn  to_latin (text: String) -> String {
+  let  mut input = text;
+
+  for (pattern, replacement) in PRE_TO_LATIN {
+	let re = regex::Regex::new(pattern).unwrap();
+	input = re.replace_all(&input, replacement).as_ref().to_string();
+  }
+
+  let  mut i = 0;
+  while i < translit_constants::CYRILLIC_C2L.len() {
+	let re = regex::Regex::new(translit_constants::CYRILLIC_C2L[i]).unwrap();
+	input = re.replace_all(&input, translit_constants::LATIN_C2L[i]).as_ref().to_string();
+	i+=1;
+  }
+
+  for (pattern, replacement) in TO_LATIN {
+	let re = regex::Regex::new(pattern).unwrap();
+	input = re.replace_all(&input, replacement).as_ref().to_string();
+  }
+
+  input
+}
+
 #[cfg(test)]
 mod as_tests {
-  use crate::transliterator::to_cyrillic;
+  use crate::transliterator::{to_cyrillic, to_latin};
 
   #[test]
   fn to_cyrillic_test() {
 	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL G'ozal geliy")), String::from("ғозал ҒОЗАЛ Ғозал гелий"));
+  }
+
+  #[test]
+  fn to_latin_test() {
+	assert_eq!(to_latin(String::from("ғозал ҒОЗАЛ Ғозал гелий")), String::from("g‘ozal GʼOZAL Gʼozal geliy"));
   }
 }
