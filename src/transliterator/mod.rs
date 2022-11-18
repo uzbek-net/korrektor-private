@@ -1,6 +1,5 @@
 pub(crate) mod translit_constants;
 
-use std::ptr::addr_of_mut;
 use fancy_regex::Regex as Fancy_re;
 use inflector::Inflector;
 
