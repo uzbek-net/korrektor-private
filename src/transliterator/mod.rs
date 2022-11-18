@@ -1,4 +1,6 @@
 pub(crate) mod translit_constants;
+
+use std::ptr::addr_of_mut;
 use fancy_regex::Regex as Fancy_re;
 use inflector::Inflector;
 
@@ -165,6 +167,17 @@ pub  fn  to_latin (text: String) -> String {
 	let re = regex::Regex::new(pattern).unwrap();
 	input = re.replace_all(&input, replacement).as_ref().to_string();
   }
+
+  input
+}
+
+pub  fn  to(text: String, alphabet: &str) -> String {
+  let  alphabet = match alphabet.is_empty() {
+	true  => "lat",
+	false => alphabet
+  };
+
+  let  mut input = text;
 
   input
 }
