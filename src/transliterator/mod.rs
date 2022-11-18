@@ -24,6 +24,7 @@ pub const TO_CYR: [(&str, &str); 19] = [
   ("-a\\b", "a"),
 ];
 
+// special characters map
 pub  const  TO_CYR_SUB: [(&str, &str); 8] = [
   ("ʼ([A-Z])", "Ъ$1"),
   ("ʼ([a-z])/", "ъ$1"),
@@ -33,6 +34,16 @@ pub  const  TO_CYR_SUB: [(&str, &str); 8] = [
   ("\\[Ь\\]([A-ZА-ЯЎҚҒҲ])", "$1"),
   ("\\[ь\\]([^\\w])|\\[ь\\]$", "ь$1"),
   ("\\[Ь\\]([^\\w])|\\[Ь\\]$", "Ь$1"),
+];
+
+pub  const  TO_CYR_CORRECT: [(&str, &str); 7] = [
+  ("^E|([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])E|([\\s+])E", "$1$2Э"),
+  ("^e|([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])e|([\\s+])e", "$1$2э"),
+  ("e", "е"),
+  ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])Яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "$1Янада$2"),
+  ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "$1янада$2"),
+  ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR)", "$1-$2"),
+  ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "$1-$2"),
 ];
 
 pub fn to_cyrillic(text: String) -> String {
@@ -90,6 +101,12 @@ pub fn to_cyrillic(text: String) -> String {
 	i+=1;
   }
 
+  // correct other cases
+  for (pattern, replacement) in TO_CYR_CORRECT {
+	let re = regex::Regex::new(pattern).unwrap();
+	input = re.replace_all(&input, replacement).as_ref().to_string();
+  }
+
   input
 }
 
@@ -99,6 +116,6 @@ mod as_tests {
 
   #[test]
   fn to_cyrillic_test() {
-	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL G'ozal")), String::from("ғозал ҒОЗАЛ Ғозал"));
+	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL G'ozal geliy")), String::from("ғозал ҒОЗАЛ Ғозал гелий"));
   }
 }
