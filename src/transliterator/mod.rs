@@ -24,6 +24,17 @@ pub const TO_CYR: [(&str, &str); 19] = [
   ("-a\\b", "a"),
 ];
 
+pub  const  TO_CYR_SUB: [(&str, &str); 8] = [
+  ("ʼ([A-Z])", "Ъ$1"),
+  ("ʼ([a-z])/", "ъ$1"),
+  ("([ОЕAOEА])ʼ", "$1Ъ"),
+  ("([оеaoeа])ʼ", "$1ъ"),
+  ("\\[ь\\]([a-zа-яўқғҳ])", "$1"),
+  ("\\[Ь\\]([A-ZА-ЯЎҚҒҲ])", "$1"),
+  ("\\[ь\\]([^\\w])|\\[ь\\]$", "ь$1"),
+  ("\\[Ь\\]([^\\w])|\\[Ь\\]$", "Ь$1"),
+];
+
 pub fn to_cyrillic(text: String) -> String {
   let mut input = text;
 
@@ -35,13 +46,13 @@ pub fn to_cyrillic(text: String) -> String {
   let re = Fancy_re::new("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\\?\\!\\.0-9])(“|”|\")").unwrap();
    input = re.replace_all(&input, "$1»").as_ref().to_string();
 
-  // TODO: probably replace_parts needs to be implemented
+  // transliterate prefix constant values of words
   for (pattern, replacement) in translit_constants::PRE_RETRANSLIT {
 	let re = regex::Regex::new(pattern).unwrap();
 	input = re.replace_all(&input, replacement).as_ref().to_string();
   }
 
-  // TODO: probably replace_words_l2c needs to be implemented
+  // transliterate whole constant words
   for (pattern, replacement) in translit_constants::RETRANSLIT {
 	let wrapped = String::from("\\b") + pattern;
 
@@ -59,9 +70,24 @@ pub fn to_cyrillic(text: String) -> String {
 	}
   }
 
+  // transliterate postfix constant values of words
   for (pattern, replacement) in translit_constants::POST_RETRANSLIT {
 	let re = regex::Regex::new(pattern).unwrap();
 	input = re.replace_all(&input, replacement).as_ref().to_string();
+  }
+
+  // replace special characters
+  for (pattern, replacement) in TO_CYR_SUB {
+	let re = regex::Regex::new(pattern).unwrap();
+	input = re.replace_all(&input, replacement).as_ref().to_string();
+  }
+
+  // replace latin letters with cyrillic ones
+  let  mut i = 0;
+  while i < translit_constants::LATIN_L2C.len() {
+	let re = regex::Regex::new(translit_constants::LATIN_L2C[i]).unwrap();
+	input = re.replace_all(&input, translit_constants::CYRILLIC_L2C[i]).as_ref().to_string();
+	i+=1;
   }
 
   input
@@ -73,6 +99,6 @@ mod as_tests {
 
   #[test]
   fn to_cyrillic_test() {
-	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL G'ozal")), String::from("ғozal ҒOZAL Ғozal"));
+	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL G'ozal")), String::from("ғозал ҒОЗАЛ Ғозал"));
   }
 }
