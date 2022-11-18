@@ -1,5 +1,6 @@
 pub(crate) mod translit_constants;
 use fancy_regex::Regex as Fancy_re;
+use inflector::Inflector;
 
 pub const TO_CYR: [(&str, &str); 19] = [
   ("G[ʻʼ'‘’‛′ʽ`]", "Ғ"),
@@ -52,7 +53,9 @@ pub fn to_cyrillic(text: String) -> String {
 	  } else if cap[0] == cap[0].to_string().to_uppercase() {
 		input = re.replace(&input, replacement.to_uppercase()).parse().unwrap();
 	  }
-	  //else if cap[0] == cap[0] { }
+	  else if cap[0] == cap[0].to_title_case() {
+		input = re.replace(&input, replacement.to_title_case()).parse().unwrap();
+	  }
 	}
   }
 
@@ -65,6 +68,6 @@ mod as_tests {
 
   #[test]
   fn to_cyrillic_test() {
-	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL g'ozal")), String::from("ғozal ҒOZAL ғozal"));
+	assert_eq!(to_cyrillic(String::from("g'ozal G'OZAL G'ozal")), String::from("ғozal ҒOZAL Ғozal"));
   }
 }
