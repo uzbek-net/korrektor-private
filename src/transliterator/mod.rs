@@ -1,4 +1,5 @@
 pub(crate) mod translit_constants;
+use fancy_regex::Regex as Fancy_re;
 
 pub const TO_CYR: [(&str, &str); 19] = [
   ("G[ʻʼ'‘’‛′ʽ`]", "Ғ"),
@@ -12,7 +13,6 @@ pub const TO_CYR: [(&str, &str); 19] = [
   ("\\bMЎT", "МЎЪТ"),
   ("\\bMўt", "Мўът"),
   ("\\bmўt", "мўът"),
-  //("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\\?\\!\\.0-9])(“|”|\")", "$1»"),
   ("(“|”|\")([a-zA-Zа-яА-ЯўқғҳЎҚҒҲ0-9])", "«$2"),
   ("-da\\b", "dа"),
   ("-ku\\b", "ku"),
@@ -30,8 +30,9 @@ pub fn to_cyrillic(text: String) -> String {
 	let re = regex::Regex::new(pattern).unwrap();
 	input = re.replace_all(&input, replacement).as_ref().to_string();
   }
-  /* let re = regex::Regex::new("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\?\\!\\.0-9])(“|”|\")").unwrap();
-   input = re.replace_all(&input, "$1»").as_ref().to_string();*/
+
+  let re = Fancy_re::new("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\\?\\!\\.0-9])(“|”|\")").unwrap();
+   input = re.replace_all(&input, "$1»").as_ref().to_string();
 
   // TODO: probably replace_parts needs to be implemented
   for (pattern, replacement) in translit_constants::PRE_RETRANSLIT {
