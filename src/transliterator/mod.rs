@@ -39,9 +39,9 @@ pub fn to_cyrillic(text: String) -> String {
 
   // TODO: probably replace_words_l2c needs to be implemented
   for (pattern, replacement) in translit_constants::RETRANSLIT {
-    let  corrected_pattern = String::from("\\b") + pattern;
-    /*let re = regex::Regex::new(&corrected_pattern).unwrap();
-    input = re.replace_all(&input, replacement).as_ref().to_string();*/
+	let corrected_pattern = String::from("\\b") + pattern;
+	/*let re = regex::Regex::new(&corrected_pattern).unwrap();
+	input = re.replace_all(&input, replacement).as_ref().to_string();*/
   }
 
   input

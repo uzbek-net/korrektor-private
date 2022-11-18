@@ -132,7 +132,7 @@ fn sort_sortable(text: &str) -> String {
 	for i in 0..len - 1 {
 	  match usort(sortable[i], sortable[i + 1]) {
 		1 => {
-		  sortable.swap(i, i+1);
+		  sortable.swap(i, i + 1);
 		  sorted = false;
 		}
 		_ => continue,
