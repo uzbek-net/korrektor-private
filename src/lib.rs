@@ -7,3 +7,4 @@ pub mod utils;
 pub mod transliterator;
 pub mod corrector;
 mod remove_duplicates;
+mod word_frequency;
