@@ -38,7 +38,14 @@ pub fn cw(number: i32) -> String {
 }
 
 fn  base (number: i32, power: u32) -> String {
-  cw(number/i32::pow(10,power)) + " " + number_constants::MULT[power as usize].1
+  let base = cw(number/i32::pow(10,power));
+  let  mult_tuple = number_constants::MULT.iter().find(|x| x.0 == power as i32);
+  let  mult = match mult_tuple {
+	Some(tuple) => tuple.1,
+	None => panic!("Such multiplication value is not found!")
+  };
+
+  base + " " + mult
 }
 
 fn  one(number: i32, power: u32) -> String {
