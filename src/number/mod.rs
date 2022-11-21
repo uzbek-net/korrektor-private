@@ -1,8 +1,15 @@
 pub(crate) mod number_constants;
 
+static MAIN_NUM:i32 = 0;
+
 pub fn cw(number: i32) -> String {
   //find number to word in constants 0 to 19
-  if 0 < number && number < 20 {
+  if number == 0 {
+	return if MAIN_NUM > 1 {
+	  String::from("")
+	} else { String::from("nol") }
+  }
+  else if number < 20 {
 	let index = (number - 1) as usize;
 	return number_constants::NUM_1_TO_19[index].1.to_string();
   }
@@ -13,15 +20,44 @@ pub fn cw(number: i32) -> String {
   }
   // find number to word from 0 to 1000
   else if number < (10 ^ 3) {
-
+	return one(number, 2)
   }
 
-  String::new()
+  let mut i = 4;
+  while i < 27 {
+	if number < 10^i { break; }
+	i += 1;
+  }
+
+  if number % i != 0 {
+	hundred(number, i - (i % 3))
+  }
+  else{
+	one(number, i - 3)
+  }
+}
+
+fn  base (number: i32, power: i32) -> String {
+  cw(number/(10^power)) + "" + number_constants::MULT[power as usize].1
 }
 
 fn  one(number: i32, power: i32) -> String {
-  let  x  = ( number % (10^power) ) % (10^power);
-  let  y = cw(x);
+  let  y  = number % (10^power);
+  let  s = cw(y);
+  let  separator =
+	  if power == 2 && !s.is_empty() { " " }
+	  else if y < 100 {
+   		  if y == 0 { "" } else { " " }
+   		} else { " " };
 
-  String::new()
+  base(number, power) + separator + &s
+}
+
+fn  hundred (number: i32, power: i32) -> String {
+  let  y = number % (10^power);
+  let  sep = if y < 100 {
+	if y == 0 { "" } else { " " }
+  } else { " " };
+
+  String::from(", ") + &base(number, power) + sep + &cw(y)
 }
