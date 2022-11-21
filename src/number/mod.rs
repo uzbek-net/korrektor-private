@@ -19,17 +19,17 @@ pub fn cw(number: i32) -> String {
 	return number_constants::TEEN[index].1.to_string() + " " + &cw(number % 10);
   }
   // find number to word from 0 to 1000
-  else if number < (10 ^ 3) {
+  else if number < i32::pow(10,3) {
 	return one(number, 2)
   }
 
   let mut i = 4;
   while i < 27 {
-	if number < 10^i { break; }
+	if number < i32::pow(10, i) { break; }
 	i += 1;
   }
 
-  if number % i != 0 {
+  if number % i as i32 != 0 {
 	hundred(number, i - (i % 3))
   }
   else{
@@ -37,12 +37,12 @@ pub fn cw(number: i32) -> String {
   }
 }
 
-fn  base (number: i32, power: i32) -> String {
-  cw(number/(10^power)) + "" + number_constants::MULT[power as usize].1
+fn  base (number: i32, power: u32) -> String {
+  cw(number/i32::pow(10,power)) + " " + number_constants::MULT[power as usize].1
 }
 
-fn  one(number: i32, power: i32) -> String {
-  let  y  = number % (10^power);
+fn  one(number: i32, power: u32) -> String {
+  let  y  = number % i32::pow(10, power);
   let  s = cw(y);
   let  separator =
 	  if power == 2 && !s.is_empty() { " " }
@@ -53,11 +53,21 @@ fn  one(number: i32, power: i32) -> String {
   base(number, power) + separator + &s
 }
 
-fn  hundred (number: i32, power: i32) -> String {
-  let  y = number % (10^power);
+fn  hundred (number: i32, power: u32) -> String {
+  let  y = number % i32::pow(10, power);
   let  sep = if y < 100 {
 	if y == 0 { "" } else { " " }
   } else { " " };
 
   String::from(", ") + &base(number, power) + sep + &cw(y)
+}
+
+#[cfg(test)]
+mod  as_tests {
+  use super::*;
+
+  #[test]
+  fn base_test() {
+	assert_eq!(base(532, 2), String::from("besh yuz"));
+  }
 }
