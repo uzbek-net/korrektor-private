@@ -77,4 +77,8 @@ mod  as_tests {
   fn base_test() {
 	assert_eq!(base(532, 2), String::from("besh yuz"));
   }
+
+  fn  one_test() {
+	assert_eq!(one(532, 2), String::from("besh yuz ottiz ikki"));
+  }
 }
