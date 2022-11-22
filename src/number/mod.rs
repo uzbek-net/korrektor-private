@@ -1,8 +1,8 @@
 pub(crate) mod number_constants;
 
-static MAIN_NUM: i32 = 0;
+static MAIN_NUM: i64 = 0;
 
-pub fn cw(number: i32) -> String {
+pub fn cw(number: i64) -> String {
   //find number to word in constants 0 to 19
   if number == 0 {
 	return if MAIN_NUM > 1 {
@@ -18,13 +18,13 @@ pub fn cw(number: i32) -> String {
 	return number_constants::TEEN[index].1.to_string() + " " + &cw(number % 10);
   }
   // find number to word from 0 to 1000
-  else if number < i32::pow(10, 3) {
+  else if number < i64::pow(10, 3) {
 	return one(number, 2);
   }
 
   let mut i = 4;
   while i < 27 {
-	if number < i32::pow(10, i) { break; }
+	if number < i64::pow(10, i) { break; }
 	i += 1;
   }
 
@@ -35,8 +35,8 @@ pub fn cw(number: i32) -> String {
   }
 }
 
-fn base(number: i32, power: u32) -> String {
-  let base = cw(number / i32::pow(10, power));
+fn base(number: i64, power: u32) -> String {
+  let base = cw(number / i64::pow(10, power));
   let mult_tuple = number_constants::MULT.iter().find(|x| x.0 == power as i32);
   let mult = match mult_tuple {
 	Some(tuple) => tuple.1,
@@ -46,8 +46,8 @@ fn base(number: i32, power: u32) -> String {
   base + " " + mult
 }
 
-fn one(number: i32, power: u32) -> String {
-  let y = number % i32::pow(10, power);
+fn one(number: i64, power: u32) -> String {
+  let y = number % i64::pow(10, power);
   let s = cw(y);
   let separator =
 	  if power == 2 && !s.is_empty() { " " } else if y < 100 {
@@ -57,8 +57,8 @@ fn one(number: i32, power: u32) -> String {
   base(number, power) + separator + &s
 }
 
-fn hundred(number: i32, power: u32) -> String {
-  let y = number % i32::pow(10, power);
+fn hundred(number: i64, power: u32) -> String {
+  let y = number % i64::pow(10, power);
   let sep = if y < 100 {
 	if y == 0 { "" } else { " " }
   } else { " " };
