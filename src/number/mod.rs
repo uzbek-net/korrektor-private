@@ -15,7 +15,7 @@ pub fn cw(number: i32) -> String {
   }
   // find number to word from 0 to 100
   else if number < 100 {
-	let index: usize = (number / 2 - 2) as usize;
+	let index: usize = (number / 10 - 2) as usize;
 	return number_constants::TEEN[index].1.to_string() + " " + &cw(number % 10);
   }
   // find number to word from 0 to 1000
@@ -75,10 +75,16 @@ mod  as_tests {
 
   #[test]
   fn base_test() {
+
 	assert_eq!(base(532, 2), String::from("besh yuz"));
   }
 
   fn  one_test() {
-	assert_eq!(one(532, 2), String::from("besh yuz ottiz ikki"));
+	assert_eq!(one(532, 2), String::from("besh yuz"));
+  }
+
+  #[test]
+  fn  cw_test() {
+	assert_eq!(cw(32), String::from("o‘ttiz ikki"));
   }
 }
