@@ -1,15 +1,14 @@
 pub(crate) mod number_constants;
 
-static MAIN_NUM:i32 = 0;
+static MAIN_NUM: i32 = 0;
 
 pub fn cw(number: i32) -> String {
   //find number to word in constants 0 to 19
   if number == 0 {
 	return if MAIN_NUM > 1 {
 	  String::from("")
-	} else { String::from("nol") }
-  }
-  else if number < 20 {
+	} else { String::from("nol") };
+  } else if number < 20 {
 	let index = (number - 1) as usize;
 	return number_constants::NUM_1_TO_19[index].1.to_string();
   }
@@ -19,8 +18,8 @@ pub fn cw(number: i32) -> String {
 	return number_constants::TEEN[index].1.to_string() + " " + &cw(number % 10);
   }
   // find number to word from 0 to 1000
-  else if number < i32::pow(10,3) {
-	return one(number, 2)
+  else if number < i32::pow(10, 3) {
+	return one(number, 2);
   }
 
   let mut i = 4;
@@ -29,40 +28,38 @@ pub fn cw(number: i32) -> String {
 	i += 1;
   }
 
-  if number % i as i32 != 0 {
+  if i % 3 != 0 {
 	hundred(number, i - (i % 3))
-  }
-  else{
+  } else {
 	one(number, i - 3)
   }
 }
 
-fn  base (number: i32, power: u32) -> String {
-  let base = cw(number/i32::pow(10,power));
-  let  mult_tuple = number_constants::MULT.iter().find(|x| x.0 == power as i32);
-  let  mult = match mult_tuple {
+fn base(number: i32, power: u32) -> String {
+  let base = cw(number / i32::pow(10, power));
+  let mult_tuple = number_constants::MULT.iter().find(|x| x.0 == power as i32);
+  let mult = match mult_tuple {
 	Some(tuple) => tuple.1,
-	None => panic!("Such multiplication value is not found!")
+	None => panic!("Such multiplication value is not found! power is {power}")
   };
 
   base + " " + mult
 }
 
-fn  one(number: i32, power: u32) -> String {
-  let  y  = number % i32::pow(10, power);
-  let  s = cw(y);
-  let  separator =
-	  if power == 2 && !s.is_empty() { " " }
-	  else if y < 100 {
-   		  if y == 0 { "" } else { " " }
-   		} else { " " };
+fn one(number: i32, power: u32) -> String {
+  let y = number % i32::pow(10, power);
+  let s = cw(y);
+  let separator =
+	  if power == 2 && !s.is_empty() { " " } else if y < 100 {
+		if y == 0 { "" } else { " " }
+	  } else { " " };
 
   base(number, power) + separator + &s
 }
 
-fn  hundred (number: i32, power: u32) -> String {
-  let  y = number % i32::pow(10, power);
-  let  sep = if y < 100 {
+fn hundred(number: i32, power: u32) -> String {
+  let y = number % i32::pow(10, power);
+  let sep = if y < 100 {
 	if y == 0 { "" } else { " " }
   } else { " " };
 
@@ -70,21 +67,30 @@ fn  hundred (number: i32, power: u32) -> String {
 }
 
 #[cfg(test)]
-mod  as_tests {
+mod as_tests {
   use super::*;
 
   #[test]
   fn base_test() {
-
 	assert_eq!(base(532, 2), String::from("besh yuz"));
   }
 
-  fn  one_test() {
-	assert_eq!(one(532, 2), String::from("besh yuz"));
+  #[test]
+  fn one_test() {
+	assert_eq!(one(532, 2), String::from("besh yuz o‘ttiz ikki"));
   }
 
   #[test]
-  fn  cw_test() {
+  fn hundred_test() {
+	assert_eq!(hundred(3456, 3), String::from(", uch ming to‘rt yuz ellik olti"));
+  }
+
+  #[test]
+  fn cw_test() {
+	assert_eq!(cw(0), String::from("nol"));
+	assert_eq!(cw(9), String::from("to‘qqiz"));
 	assert_eq!(cw(32), String::from("o‘ttiz ikki"));
+	assert_eq!(cw(124), String::from("bir yuz yigirma to‘rt"));
+	assert_eq!(cw(3456), String::from(", uch ming to‘rt yuz ellik olti"));
   }
 }
