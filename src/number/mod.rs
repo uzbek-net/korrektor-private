@@ -1,5 +1,5 @@
 pub(crate) mod number_constants;
-
+/*
 struct Number {
   value: i64,
 }
@@ -107,4 +107,4 @@ mod as_tests {
 	assert_eq!(Number::cw(124), String::from("bir yuz yigirma to‘rt"));
 	assert_eq!(Number::cw(3456), String::from(", uch ming to‘rt yuz ellik olti"));
   }
-}
+}*/

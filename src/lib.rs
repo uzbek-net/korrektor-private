@@ -9,3 +9,4 @@ pub mod corrector;
 pub mod remove_duplicates;
 pub mod word_frequency;
 pub mod number;
+pub mod tokenize;
