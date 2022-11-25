@@ -18,6 +18,13 @@ const A_CORRECT: [(&str, &str); 5] = [
   ("ch", "č")
 ];
 
+const I_CORRECT: [(&str, &str); 4] = [
+  ("ğ", "gʻ"),
+  ("ŏ", "o‘"),
+  ("š", "sh"),
+  ("č", "ch")
+];
+
 fn a_correct(text: String) -> String {
   let mut input = text;
   input = input.to_lowercase();
@@ -30,12 +37,28 @@ fn a_correct(text: String) -> String {
   input
 }
 
+fn i_correct(text: String) -> String {
+  let mut input = text;
+
+  for (pattern, replacement) in I_CORRECT {
+    let re = regex::Regex::new(pattern).unwrap();
+    input = re.replace_all(&input, replacement).as_ref().to_string();
+  }
+
+  input
+}
+
 #[cfg(test)]
 mod  as_tests {
-  use crate::tokenize::a_correct;
+  use super::*;
 
   #[test]
   fn a_correct_test(){
     assert_eq!(a_correct(String::from("G'g' O'o' ShSHsh ChCHch ʻʼ'‘’‛′ʽ`")), String::from("ğğ ŏŏ ššš ččč ʼʼʼʼʼʼʼʼʼ"));
+  }
+
+  #[test]
+  fn i_correct_test(){
+    assert_eq!(i_correct(String::from("ğ ŏ š č")), String::from("gʻ o‘ sh ch"));
   }
 }
