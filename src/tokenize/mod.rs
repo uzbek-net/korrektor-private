@@ -18,8 +18,9 @@ const A_CORRECT: [(&str, &str); 5] = [
   ("ch", "č")
 ];
 
-pub fn a_correct(text: String) -> String {
+fn a_correct(text: String) -> String {
   let mut input = text;
+  input = input.to_lowercase();
 
   for (pattern, replacement) in A_CORRECT {
 	let re = regex::Regex::new(pattern).unwrap();
@@ -35,6 +36,6 @@ mod  as_tests {
 
   #[test]
   fn a_correct_test(){
-    assert_eq!(a_correct(String::from("g' o' sh ch ʻʼ'‘’‛′ʽ`")), String::from("ğ ŏ š č ʼʼʼʼʼʼʼʼʼ"));
+    assert_eq!(a_correct(String::from("G'g' O'o' ShSHsh ChCHch ʻʼ'‘’‛′ʽ`")), String::from("ğğ ŏŏ ššš ččč ʼʼʼʼʼʼʼʼʼ"));
   }
 }
