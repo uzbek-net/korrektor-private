@@ -48,6 +48,16 @@ fn i_correct(text: String) -> String {
   input
 }
 
+fn  create_map(array: Box<[(&str, &str)]>) {
+
+}
+
+fn element_at_index(array: Box<[String]>, i: usize) -> String{
+  if  i < array.len() {
+    array[i].clone()
+  } else { String::from("") }
+}
+
 #[cfg(test)]
 mod  as_tests {
   use super::*;
