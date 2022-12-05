@@ -1,16 +1,18 @@
+use std::cell::RefCell;
+
 pub(crate) mod number_constants;
-/*
+
 struct Number {
-  value: i64,
+  value: RefCell<i64>,
 }
 
-static mut NUMBER: Number = Number { value: 0 };
+static NUMBER: Number = Number { value: RefCell::new(0) };
 
 impl Number {
   pub fn to_word(number: i64) -> String {
 	let number = i64::abs(number);
 
-	NUMBER.value = number;
+	*NUMBER.value.borrow_mut() = number;
 
 	String::new()
   }
@@ -18,7 +20,7 @@ impl Number {
   pub fn cw(number: i64) -> String {
 	//find number to word in constants 0 to 19
 	if number == 0 {
-	  return if NUMBER.value > 1 {
+	  return if *NUMBER.value > 1 {
 		String::from("")
 	  } else { String::from("nol") };
 	} else if number < 20 {
@@ -107,4 +109,4 @@ mod as_tests {
 	assert_eq!(Number::cw(124), String::from("bir yuz yigirma to‘rt"));
 	assert_eq!(Number::cw(3456), String::from(", uch ming to‘rt yuz ellik olti"));
   }
-}*/
+}
