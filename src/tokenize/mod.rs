@@ -1,74 +1,161 @@
 const LATIN_EXP: [(&str, &str); 7] = [
-  ("singil", "si-ngil"),
-  ("dengiz", "de-ngiz"),
-  ("pešayvon", "pe-shayvon"),
-  ("pešona", "pe-shona"),
-  ("maishat", "mai-shat"),
-  ("išingizni", "ishi-ngiz-ni"),
-  ("išingizda", "ishi-ngiz-da"),
+    ("singil", "si-ngil"),
+    ("dengiz", "de-ngiz"),
+    ("pešayvon", "pe-shayvon"),
+    ("pešona", "pe-shona"),
+    ("maishat", "mai-shat"),
+    ("išingizni", "ishi-ngiz-ni"),
+    ("išingizda", "ishi-ngiz-da"),
 ];
 
 const CYRILLIC_EXP: [(&str, &str); 0] = [];
 
 const A_CORRECT: [(&str, &str); 5] = [
-  ("g[ʻʼ'‘’‛′ʽ`]", "ğ"),
-  ("o[ʻʼ'‘’‛′ʽ`]", "ŏ"),
-  ("ʻ|ʼ|'|‘|’|‛|′|ʽ|`", "ʼ"),
-  ("sh", "š"),
-  ("ch", "č")
+    ("g[ʻʼ'‘’‛′ʽ`]", "ğ"),
+    ("o[ʻʼ'‘’‛′ʽ`]", "ŏ"),
+    ("ʻ|ʼ|'|‘|’|‛|′|ʽ|`", "ʼ"),
+    ("sh", "š"),
+    ("ch", "č")
 ];
 
 const I_CORRECT: [(&str, &str); 4] = [
-  ("ğ", "gʻ"),
-  ("ŏ", "o‘"),
-  ("š", "sh"),
-  ("č", "ch")
+    ("ğ", "gʻ"),
+    ("ŏ", "o‘"),
+    ("š", "sh"),
+    ("č", "ch")
 ];
 
 fn a_correct(text: String) -> String {
-  let mut input = text;
-  input = input.to_lowercase();
+    let mut input = text;
+    input = input.to_lowercase();
 
-  for (pattern, replacement) in A_CORRECT {
-	let re = regex::Regex::new(pattern).unwrap();
-	input = re.replace_all(&input, replacement).as_ref().to_string();
-  }
+    for (pattern, replacement) in A_CORRECT {
+        let re = regex::Regex::new(pattern).unwrap();
+        input = re.replace_all(&input, replacement).as_ref().to_string();
+    }
 
-  input
+    input
 }
 
 fn i_correct(text: String) -> String {
-  let mut input = text;
+    let mut input = text;
 
-  for (pattern, replacement) in I_CORRECT {
-    let re = regex::Regex::new(pattern).unwrap();
-    input = re.replace_all(&input, replacement).as_ref().to_string();
-  }
+    for (pattern, replacement) in I_CORRECT {
+        let re = regex::Regex::new(pattern).unwrap();
+        input = re.replace_all(&input, replacement).as_ref().to_string();
+    }
 
-  input
+    input
 }
 
-fn  create_map(array: Box<[(&str, &str)]>) {
+fn create_map(word: &String) -> Vec<i32> {
+    let mut text_map: Vec<i32> = Vec::new();
 
+    if word.is_empty() {
+        return text_map;
+    }
+
+    let mut vector: Vec<char> = word.chars().collect();
+
+    for _ in 0..vector.len() {
+        match get_split(&vector)
+        {
+            Split::One => {
+                text_map.push(1);
+                vector = vector.split_off(1);
+            },
+            Split::Two => {
+                text_map.push(2);
+                vector = vector.split_off(2);
+            },
+            Split::Three => {
+                text_map.push(3);
+                vector = vector.split_off(3);
+            },
+            Split::Four => {
+                text_map.push(4);
+                vector = vector.split_off(4);
+            },
+            Split::Five => {
+                text_map.push(5);
+                vector = vector.split_off(5);
+            }
+            Split::No => continue
+        }
+    }
+
+    text_map
 }
 
-fn element_at_index(array: Box<[String]>, i: usize) -> String{
-  if  i < array.len() {
-    array[i].clone()
-  } else { String::from("") }
+enum Split {
+    One,
+    Two,
+    Three,
+    Four,
+    Five,
+    No
+}
+
+fn get_split(vector: &Vec<char>) -> Split {
+    if (letter(vector, 0) == 'V' && letter(vector, 1) != 'C') ||
+        (letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V') {
+        return Split::One
+    }
+    if letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) != 'V' && letter(vector, 3) != 'C'{
+        return Split::Two
+    }
+    if letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) == 'C' && letter(vector, 3) != 'V' {
+        return Split::Three
+    }
+    if (letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) != 'C') ||
+        (letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'V') {
+        return Split::Two
+    }
+    if letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'C' && letter(vector, 4) == 'V'
+        || letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) != 'C' && letter(vector, 3) != 'V'{
+        return Split::Three
+    }
+    if letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'C' && letter(vector, 4) != 'V' {
+        return Split::Four
+    }
+    if (letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) != 'C') ||
+        (letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C') && letter(vector, 4) == 'V' {
+        return Split::Three
+    }
+    if letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C' && letter(vector, 4) != 'V' && letter(vector, 5) != 'C' {
+        return Split::Four
+    }
+    if letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C' && letter(vector, 4) == 'C' && letter(vector, 5) != 'V' {
+        return Split::Five
+    }
+
+    Split::No
+}
+
+fn letter(word: &Vec<char>, i: usize) -> char {
+    if i < word.len() {
+        word[i]
+    } else {
+        'n'
+    }
 }
 
 #[cfg(test)]
-mod  as_tests {
-  use super::*;
+mod as_tests {
+    use super::*;
 
-  #[test]
-  fn a_correct_test(){
-    assert_eq!(a_correct(String::from("G'g' O'o' ShSHsh ChCHch ʻʼ'‘’‛′ʽ`")), String::from("ğğ ŏŏ ššš ččč ʼʼʼʼʼʼʼʼʼ"));
-  }
+    #[test]
+    fn a_correct_test() {
+        assert_eq!(a_correct(String::from("G'g' O'o' ShSHsh ChCHch ʻʼ'‘’‛′ʽ`")), String::from("ğğ ŏŏ ššš ččč ʼʼʼʼʼʼʼʼʼ"));
+    }
 
-  #[test]
-  fn i_correct_test(){
-    assert_eq!(i_correct(String::from("ğ ŏ š č")), String::from("gʻ o‘ sh ch"));
-  }
+    #[test]
+    fn i_correct_test() {
+        assert_eq!(i_correct(String::from("ğ ŏ š č")), String::from("gʻ o‘ sh ch"));
+    }
+
+    #[test]
+    fn create_map_test() {
+        assert_eq!(create_map(&"CVVCVVCVCVC".to_string()), vec![3,3,2,3]);
+    }
 }
