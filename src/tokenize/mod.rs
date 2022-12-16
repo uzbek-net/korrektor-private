@@ -1,3 +1,5 @@
+use pcre::Pcre;
+
 const LATIN_EXP: [(&str, &str); 7] = [
     ("singil", "si-ngil"),
     ("dengiz", "de-ngiz"),
@@ -25,8 +27,43 @@ const I_CORRECT: [(&str, &str); 4] = [
     ("č", "ch")
 ];
 
-fn a_correct(text: String) -> String {
-    let mut input = text;
+const REPLACE_CYR: [(&str, &str); 2] = [
+    ("[аоуэияёюеў]", "V"),
+    ("[бвгджзйклмнпрстфхцчшқғҳ]", "C")
+];
+const REPLACE_LAT: [(&str, &str); 2] = [
+    ("[aoueiŏ]", "V"),
+    ("[bdfghjklmnpqrstvxyzğšč]", "C")
+];
+
+pub fn get_splitted_word(word: &String) -> String {
+    let mut result = a_correct(word);
+    result = result.trim().to_string();
+
+    let mut processed = result.clone();
+
+    // latin implementation
+    let mut re = Pcre::compile(r"[?:\p{Cyrillic}+").unwrap();
+    let matches = re.matches(&result);
+
+    // if found latin word
+    for m in matches {
+        let key = LATIN_EXP.iter().find(|k| k.0 == result);
+        if let Some(pair) = key { return pair.1.to_string() }
+
+        for pair in REPLACE_LAT {
+            let mut re = Pcre::compile(pair.0).unwrap();
+            let captured = re.matches(&processed).next().unwrap().group(0);
+            processed = processed.replace(captured, pair.1);
+        }
+    }
+
+
+    result
+}
+
+fn a_correct(text: &String) -> String {
+    let mut input = text.clone();
     input = input.to_lowercase();
 
     for (pattern, replacement) in A_CORRECT {
@@ -37,8 +74,8 @@ fn a_correct(text: String) -> String {
     input
 }
 
-fn i_correct(text: String) -> String {
-    let mut input = text;
+fn i_correct(text: &String) -> String {
+    let mut input = text.clone();
 
     for (pattern, replacement) in I_CORRECT {
         let re = regex::Regex::new(pattern).unwrap();
@@ -63,19 +100,19 @@ fn create_map(word: &String) -> Vec<i32> {
             Split::One => {
                 text_map.push(1);
                 vector = vector.split_off(1);
-            },
+            }
             Split::Two => {
                 text_map.push(2);
                 vector = vector.split_off(2);
-            },
+            }
             Split::Three => {
                 text_map.push(3);
                 vector = vector.split_off(3);
-            },
+            }
             Split::Four => {
                 text_map.push(4);
                 vector = vector.split_off(4);
-            },
+            }
             Split::Five => {
                 text_map.push(5);
                 vector = vector.split_off(5);
@@ -93,40 +130,40 @@ enum Split {
     Three,
     Four,
     Five,
-    No
+    No,
 }
 
 fn get_split(vector: &Vec<char>) -> Split {
     if (letter(vector, 0) == 'V' && letter(vector, 1) != 'C') ||
         (letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V') {
-        return Split::One
+        return Split::One;
     }
-    if letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) != 'V' && letter(vector, 3) != 'C'{
-        return Split::Two
+    if letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) != 'V' && letter(vector, 3) != 'C' {
+        return Split::Two;
     }
     if letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) == 'C' && letter(vector, 3) != 'V' {
-        return Split::Three
+        return Split::Three;
     }
     if (letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) != 'C') ||
         (letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'V') {
-        return Split::Two
+        return Split::Two;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'C' && letter(vector, 4) == 'V'
-        || letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) != 'C' && letter(vector, 3) != 'V'{
-        return Split::Three
+        || letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) != 'C' && letter(vector, 3) != 'V' {
+        return Split::Three;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'C' && letter(vector, 4) != 'V' {
-        return Split::Four
+        return Split::Four;
     }
     if (letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) != 'C') ||
         (letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C') && letter(vector, 4) == 'V' {
-        return Split::Three
+        return Split::Three;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C' && letter(vector, 4) != 'V' && letter(vector, 5) != 'C' {
-        return Split::Four
+        return Split::Four;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C' && letter(vector, 4) == 'C' && letter(vector, 5) != 'V' {
-        return Split::Five
+        return Split::Five;
     }
 
     Split::No
@@ -146,16 +183,21 @@ mod as_tests {
 
     #[test]
     fn a_correct_test() {
-        assert_eq!(a_correct(String::from("G'g' O'o' ShSHsh ChCHch ʻʼ'‘’‛′ʽ`")), String::from("ğğ ŏŏ ššš ččč ʼʼʼʼʼʼʼʼʼ"));
+        assert_eq!(a_correct(&String::from("G'g' O'o' ShSHsh ChCHch ʻʼ'‘’‛′ʽ`")), String::from("ğğ ŏŏ ššš ččč ʼʼʼʼʼʼʼʼʼ"));
     }
 
     #[test]
     fn i_correct_test() {
-        assert_eq!(i_correct(String::from("ğ ŏ š č")), String::from("gʻ o‘ sh ch"));
+        assert_eq!(i_correct(&String::from("ğ ŏ š č")), String::from("gʻ o‘ sh ch"));
     }
 
     #[test]
     fn create_map_test() {
-        assert_eq!(create_map(&"CVVCVVCVCVC".to_string()), vec![3,3,2,3]);
+        assert_eq!(create_map(&"CVVCVVCVCVC".to_string()), vec![3, 3, 2, 3]);
+    }
+
+    #[test]
+    fn do_test() {
+        assert_eq!(get_splitted_word(&"chiroyli".to_string()), "CCVCVVCV");
     }
 }
