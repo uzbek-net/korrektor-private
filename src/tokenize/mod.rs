@@ -40,6 +40,7 @@ const REPLACE_LAT: [(&str, &str); 2] = [
 pub fn get_splitted_word(word: &String) -> String {
     let mut result = a_correct(word);
     result = result.trim().to_string();
+    let mut last = result.clone();
 
     let copy = result.clone();
 
@@ -73,7 +74,25 @@ pub fn get_splitted_word(word: &String) -> String {
         }
     }
 
-    result
+    let textmap = create_map(&result);
+
+    let mut result = String::new();
+
+    for i in 0..textmap.len() {
+        let first: Vec<char> = last.chars().collect();
+        let first: String = first[0..textmap[i] as usize].iter().collect();
+        let second: Vec<char> = last.chars().collect();
+        let second: String = second[textmap[i] as usize ..].iter().collect();
+        last = second;
+
+        if i== 0 {
+            result = result + &first;
+        } else {
+            result = result + "-" + &first;
+        }
+    }
+
+    i_correct(&result)
 }
 
 fn a_correct(text: &String) -> String {
@@ -214,7 +233,7 @@ mod as_tests {
     #[test]
     fn do_test() {
         assert_eq!(get_splitted_word(&"singil".to_string()), "si-ngil");
-        assert_eq!(get_splitted_word(&"chiroyli".to_string()), "CVCVCCV");
-        assert_eq!(get_splitted_word(&"чиройли".to_string()), "CVCVCCV");
+        assert_eq!(get_splitted_word(&"chiroyli".to_string()), "chi-roy-li");
+        assert_eq!(get_splitted_word(&"чиройли".to_string()), "чи-рой-ли");
     }
 }
