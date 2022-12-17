@@ -58,6 +58,21 @@ pub fn get_splitted_word(word: &String) -> String {
         }
     }
 
+    // cyrillic implementation
+    let mut re = Pcre::compile(r"(?:\p{Cyrillic}+)").unwrap();
+    let matches = re.matches(&copy);
+
+    // if found cyrillic word
+    for _ in matches {
+        let key = CYRILLIC_EXP.iter().find(|k| k.0 == copy);
+        if let Some(pair) = key { return pair.1.to_string() }
+
+        for pair in REPLACE_CYR {
+            let re = Regex::new(pair.0).unwrap();
+            result = re.replace_all(&result, pair.1).as_ref().to_string();
+        }
+    }
+
     result
 }
 
@@ -200,5 +215,6 @@ mod as_tests {
     fn do_test() {
         assert_eq!(get_splitted_word(&"singil".to_string()), "si-ngil");
         assert_eq!(get_splitted_word(&"chiroyli".to_string()), "CVCVCCV");
+        assert_eq!(get_splitted_word(&"чиройли".to_string()), "CVCVCCV");
     }
 }
