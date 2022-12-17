@@ -134,39 +134,40 @@ enum Split {
 }
 
 fn get_split(vector: &Vec<char>) -> Split {
+    let mut result =Split::No;
     if (letter(vector, 0) == 'V' && letter(vector, 1) != 'C') ||
         (letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V') {
-        return Split::One;
+        result = Split::One;
     }
     if letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) != 'V' && letter(vector, 3) != 'C' {
-        return Split::Two;
+        result = Split::Two;
     }
     if letter(vector, 0) == 'V' && letter(vector, 1) == 'C' && letter(vector, 2) == 'C' && letter(vector, 3) != 'V' {
-        return Split::Three;
+        result = Split::Three;
     }
     if (letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) != 'C') ||
         (letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'V') {
-        return Split::Two;
+        result = Split::Two;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'C' && letter(vector, 4) == 'V'
         || letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) != 'C' && letter(vector, 3) != 'V' {
-        return Split::Three;
+        result = Split::Three;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'V' && letter(vector, 2) == 'C' && letter(vector, 3) == 'C' && letter(vector, 4) != 'V' {
-        return Split::Four;
+        result = Split::Four;
     }
     if (letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) != 'C') ||
         (letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C') && letter(vector, 4) == 'V' {
-        return Split::Three;
+        result = Split::Three;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C' && letter(vector, 4) != 'V' && letter(vector, 5) != 'C' {
-        return Split::Four;
+        result = Split::Four;
     }
     if letter(vector, 0) == 'C' && letter(vector, 1) == 'C' && letter(vector, 2) == 'V' && letter(vector, 3) == 'C' && letter(vector, 4) == 'C' && letter(vector, 5) != 'V' {
-        return Split::Five;
+        result = Split::Five;
     }
 
-    Split::No
+    result
 }
 
 fn letter(word: &Vec<char>, i: usize) -> char {
@@ -193,7 +194,7 @@ mod as_tests {
 
     #[test]
     fn create_map_test() {
-        assert_eq!(create_map(&"CVVCVVCVCVC".to_string()), vec![3, 3, 2, 3]);
+        assert_eq!(create_map(&"CVCCVCCVCVC".to_string()), vec![3, 3, 2, 3]);
     }
 
     #[test]
