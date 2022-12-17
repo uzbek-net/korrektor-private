@@ -1,4 +1,5 @@
 use pcre::Pcre;
+use regex::Regex;
 
 const LATIN_EXP: [(&str, &str); 7] = [
     ("singil", "si-ngil"),
@@ -40,24 +41,22 @@ pub fn get_splitted_word(word: &String) -> String {
     let mut result = a_correct(word);
     result = result.trim().to_string();
 
-    let mut processed = result.clone();
+    let copy = result.clone();
 
     // latin implementation
-    let mut re = Pcre::compile(r"[?:\p{Cyrillic}+").unwrap();
-    let matches = re.matches(&result);
+    let mut re = Pcre::compile(r"(?:\p{Latin}+)").unwrap();
+    let matches = re.matches(&copy);
 
     // if found latin word
-    for m in matches {
-        let key = LATIN_EXP.iter().find(|k| k.0 == result);
+    for _ in matches {
+        let key = LATIN_EXP.iter().find(|k| k.0 == copy);
         if let Some(pair) = key { return pair.1.to_string() }
 
         for pair in REPLACE_LAT {
-            let mut re = Pcre::compile(pair.0).unwrap();
-            let captured = re.matches(&processed).next().unwrap().group(0);
-            processed = processed.replace(captured, pair.1);
+            let re = Regex::new(pair.0).unwrap();
+            result = re.replace_all(&result, pair.1).as_ref().to_string();
         }
     }
-
 
     result
 }
@@ -199,6 +198,7 @@ mod as_tests {
 
     #[test]
     fn do_test() {
-        assert_eq!(get_splitted_word(&"chiroyli".to_string()), "CCVCVVCV");
+        assert_eq!(get_splitted_word(&"singil".to_string()), "si-ngil");
+        assert_eq!(get_splitted_word(&"chiroyli".to_string()), "CVCVCCV");
     }
 }
