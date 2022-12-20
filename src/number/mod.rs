@@ -1,5 +1,6 @@
 pub(crate) mod number_constants;
 
+// TODO: 12.024 what to do with 0 and fraction?
 pub fn to_word(input: String) -> String {
     let mut result = String::new();
 
@@ -21,11 +22,6 @@ pub fn to_word(input: String) -> String {
 
         result = result + " butun " + &cw(number_second);
     }
-
-    result = result.replace(", , ", ", ");
-    result = result.replace(",  ", ", ");
-    result = result.replace("  ", " ");
-    result = result.replace(" ,", ",");
 
     result
 }
@@ -89,7 +85,7 @@ fn hundred(number: i64, power: u32) -> String {
         if y == 0 { "" } else { " " }
     } else { " " };
 
-    String::from(", ") + &base(number, power) + sep + &cw(y)
+    String::new() + &base(number, power) + sep + &cw(y)
 }
 
 #[cfg(test)]
@@ -108,7 +104,7 @@ mod as_tests {
 
     #[test]
     fn hundred_test() {
-        assert_eq!(hundred(3456, 3), String::from(", uch ming to‘rt yuz ellik olti"));
+        assert_eq!(hundred(3456, 3), String::from("uch ming to‘rt yuz ellik olti"));
     }
 
     #[test]
@@ -117,7 +113,13 @@ mod as_tests {
         assert_eq!(cw(9), String::from("to‘qqiz"));
         assert_eq!(cw(32), String::from("o‘ttiz ikki"));
         assert_eq!(cw(104), String::from("bir yuz to‘rt"));
-        assert_eq!(cw(1024), String::from(", bir ming yigirma to‘rt"));
-        assert_eq!(cw(3456), String::from(", uch ming to‘rt yuz ellik olti"));
+        assert_eq!(cw(1024), String::from("bir ming yigirma to‘rt"));
+        assert_eq!(cw(3456), String::from("uch ming to‘rt yuz ellik olti"));
+    }
+
+    #[test]
+    fn to_word_test() {
+        assert_eq!(to_word("1024".to_string()), String::from("bir ming yigirma to‘rt"));
+        assert_eq!(to_word("10.24".to_string()), String::from("o‘n butun yigirma to‘rt"));
     }
 }
