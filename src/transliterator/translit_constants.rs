@@ -1,6 +1,6 @@
 #![allow(unused)]
 
-pub const RETRANSLIT: [(&str, &str); 1312] = [
+pub const RETRANSLIT: [(&str, &str); 1313] = [
   ("balneofizioterapevtik", "бальнеофизиотерапевтик"),
   ("elektrolyuminessensiya", "электролюминесценция"),
   ("psevdoreminissensiya", "псевдореминисценция"),
@@ -1238,6 +1238,7 @@ pub const RETRANSLIT: [(&str, &str); 1312] = [
   ("seriy", "церий"),
   ("seziy", "цезий"),
   ("singa", "цинга"),
+  ("singapur", "сингапур"),
   ("sudya", "судья"),
   ("syezd", "съезд"),
   ("yakor", "якор[ь]"),
