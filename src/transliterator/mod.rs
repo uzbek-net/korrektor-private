@@ -1,4 +1,4 @@
-pub(crate) mod translit_constants;
+pub(crate) mod constants;
 
 use fancy_regex::Regex as Fancy_re;
 use inflector::Inflector;
@@ -95,13 +95,13 @@ pub fn to_cyrillic(text: String) -> String {
    input = re.replace_all(&input, "$1»").as_ref().to_string();
 
   // transliterate prefix constant values of words
-  for (pattern, replacement) in translit_constants::PRE_RETRANSLIT {
+  for (pattern, replacement) in constants::PRE_RETRANSLIT {
 	let re = regex::Regex::new(pattern).unwrap();
 	input = re.replace_all(&input, replacement).as_ref().to_string();
   }
 
   // transliterate whole constant words
-  for (pattern, replacement) in translit_constants::RETRANSLIT {
+  for (pattern, replacement) in constants::RETRANSLIT {
 	let wrapped = String::from("\\b") + pattern;
 
 	let text = input.clone();
@@ -119,7 +119,7 @@ pub fn to_cyrillic(text: String) -> String {
   }
 
   // transliterate postfix constant values of words
-  for (pattern, replacement) in translit_constants::POST_RETRANSLIT {
+  for (pattern, replacement) in constants::POST_RETRANSLIT {
 	let re = regex::Regex::new(pattern).unwrap();
 	input = re.replace_all(&input, replacement).as_ref().to_string();
   }
@@ -132,9 +132,9 @@ pub fn to_cyrillic(text: String) -> String {
 
   // replace latin letters with cyrillic ones
   let  mut i = 0;
-  while i < translit_constants::LATIN_L2C.len() {
-	let re = regex::Regex::new(translit_constants::LATIN_L2C[i]).unwrap();
-	input = re.replace_all(&input, translit_constants::CYRILLIC_L2C[i]).as_ref().to_string();
+  while i < constants::LATIN_L2C.len() {
+	let re = regex::Regex::new(constants::LATIN_L2C[i]).unwrap();
+	input = re.replace_all(&input, constants::CYRILLIC_L2C[i]).as_ref().to_string();
 	i+=1;
   }
 
@@ -156,9 +156,9 @@ pub  fn  to_latin (text: String) -> String {
   }
 
   let  mut i = 0;
-  while i < translit_constants::CYRILLIC_C2L.len() {
-	let re = regex::Regex::new(translit_constants::CYRILLIC_C2L[i]).unwrap();
-	input = re.replace_all(&input, translit_constants::LATIN_C2L[i]).as_ref().to_string();
+  while i < constants::CYRILLIC_C2L.len() {
+	let re = regex::Regex::new(constants::CYRILLIC_C2L[i]).unwrap();
+	input = re.replace_all(&input, constants::LATIN_C2L[i]).as_ref().to_string();
 	i+=1;
   }
 

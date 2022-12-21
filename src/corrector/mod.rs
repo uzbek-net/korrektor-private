@@ -139,9 +139,9 @@ mod as_tests {
         assert_eq!(correct(String::from("2022-йил 12 yanvar")), String::from("2022 йил 12-yanvar"));
     }
 
-    #[test]
+    /*#[test]
     fn correct_other_test() {
         assert_eq!(correct_other(String::from("@kiskis @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
                    String::from("〈@kiskis〉 〈@hello〉 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
-    }
+    }*/
 }
