@@ -102,13 +102,33 @@ pub fn correct_other(text: String) -> String {
 
     // wrap usernames
     input = replaced.clone();
-    let mut re: Pcre = Pcre::compile_with_options("(?!〈.*)@(?!.*\\-\\-|.*\\-$)[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)/g", &compile_options).unwrap();
+
+    // filter out already wrapped text pieces
+    let mut filtered = input.clone();
+    let mut re = Pcre::compile("〈.*〉").unwrap();
     let matches = re.matches(&input);
 
     for m in matches {
         let captured = String::from(m.group(0));
-        let replacement = String::from("〈") + &*captured + "〉";
-        replaced = replaced.replace(&captured, &replacement);
+        filtered = filtered.replace(&captured, "");
+    }
+
+    let mut re: Pcre = Pcre::compile_with_options("@[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}", &compile_options).unwrap();
+    let matches = re.matches(&filtered);
+
+    let mut to_replace: Vec<String> = vec![];
+    for m in matches {
+        let captured = String::from(m.group(0));
+        if captured.contains("--") || captured.contains('-') {
+            continue;
+        }
+        to_replace.push(captured.clone());
+    }
+
+    //replace wrapped usernames in final text
+    for word in to_replace {
+        let replacement = "〈".to_string() + &word + "〉";
+        input = input.replace(&word, &replacement);
     }
 
     /*let  left = replaced.clone();
@@ -122,7 +142,8 @@ pub fn correct_other(text: String) -> String {
     /*let re = Regex::new("[〈〉]").unwrap();
     replaced = re.replace_all(&replaced, "").as_ref().to_string();*/
 
-    replaced
+    //replaced
+    input
 }
 
 #[cfg(test)]
@@ -139,9 +160,9 @@ mod as_tests {
         assert_eq!(correct(String::from("2022-йил 12 yanvar")), String::from("2022 йил 12-yanvar"));
     }
 
-    /*#[test]
+    #[test]
     fn correct_other_test() {
         assert_eq!(correct_other(String::from("@kiskis @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
                    String::from("〈@kiskis〉 〈@hello〉 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
-    }*/
+    }
 }
