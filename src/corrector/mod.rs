@@ -1,14 +1,7 @@
 use regex::Regex;
 use pcre::{CompileOption, Pcre};
 use enum_set::EnumSet;
-
-/*const  MODIFIERS: [&str; 5] = [
-  ("r\"\\b[A-Z]+[a-z]+[A-Z]+[a-z]*(\\b)|(\\b)[A-Z]{2,}[a-z]*\\b\":"),
-  ("r\"([aouei]g|[aouei]g‘)\\-(a|u)\\b\":$1г$2"),
-  ("r\"\\-(a|ku|yu|u|da|ya|chi)\\b\":"),
-  ("r\"\\-\": "),
-  ("r\"([^a-zA-Z\\-‘’])\\b\":$1"),
-];*/
+use fancy_regex::Regex as Fancy_re;
 
 const CORRECT: [&str; 9] = [
     ("ʻ|ʼ|'|‘|’|‛|′|ʽ|` ʼ"),
@@ -22,11 +15,6 @@ const CORRECT: [&str; 9] = [
     ("(\\d{3,4})\\s+(yil|YIL|y\\.) $1-$2"),
 ];
 
-/*const  OTHER: [&str; 3] = [
-  ("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)/i $0"),
-  ("\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]/i $0"),
-  ("(?!〈.*)@(?!.*\\-\\-|.*\\-$)[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}(?!.*〉) $0")
-];*/
 
 pub fn remove_modifiers(text: String) -> String {
     let mut input = text;
@@ -101,7 +89,7 @@ pub fn correct_other(text: String) -> String {
     }
 
     // wrap usernames
-    input = replaced.clone();
+    input = replaced;
 
     // filter out already wrapped text pieces
     let mut filtered = input.clone();
@@ -113,15 +101,13 @@ pub fn correct_other(text: String) -> String {
         filtered = filtered.replace(&captured, "");
     }
 
+    // find usernames
     let mut re: Pcre = Pcre::compile_with_options("@[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}", &compile_options).unwrap();
     let matches = re.matches(&filtered);
 
     let mut to_replace: Vec<String> = vec![];
     for m in matches {
         let captured = String::from(m.group(0));
-        if captured.contains("--") || captured.contains('-') {
-            continue;
-        }
         to_replace.push(captured.clone());
     }
 
@@ -131,18 +117,15 @@ pub fn correct_other(text: String) -> String {
         input = input.replace(&word, &replacement);
     }
 
-    /*let  left = replaced.clone();
-    let re = Fancy_re::new(r"([^〈〉](?![^〈]*〉))+").unwrap();
-    let  captures = re.captures(&left).unwrap().unwrap();
+    let re = Fancy_re::new("([^〈〉](?![^〈]*〉))+").unwrap();
+    for capture in re.captures_iter(&input.clone()) {
+        let capture = &capture.unwrap()[0].to_string();
+        input = input.replace(capture, &correct(capture.clone()));
+    }
 
-    let  thing = captures[0].to_string();
-    let  replacement = correct(thing);
-    replaced = re.replace(&replaced, replacement).as_ref().to_string();*/
+    let re = Fancy_re::new("[〈〉]").unwrap();
+    input = re.replace_all(&input, "").to_string();
 
-    /*let re = Regex::new("[〈〉]").unwrap();
-    replaced = re.replace_all(&replaced, "").as_ref().to_string();*/
-
-    //replaced
     input
 }
 
@@ -162,7 +145,7 @@ mod as_tests {
 
     #[test]
     fn correct_other_test() {
-        assert_eq!(correct_other(String::from("@kiskis @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
-                   String::from("〈@kiskis〉 〈@hello〉 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
+        assert_eq!(correct_other(String::from("@ki-d @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
+                   String::from("@ki-d @hello nyan@mail.uz nya@mail.uz https://nyan.com go‘zal @crystalny"));
     }
 }
