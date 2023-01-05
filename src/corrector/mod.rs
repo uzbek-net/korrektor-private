@@ -1,6 +1,5 @@
 use regex::Regex;
-use pcre::{CompileOption, Pcre};
-use enum_set::EnumSet;
+use pcre::Pcre;
 use fancy_regex::Regex as Fancy_re;
 
 const CORRECT: [&str; 9] = [
