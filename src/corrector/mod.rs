@@ -88,19 +88,8 @@ pub fn correct_other(text: String) -> String {
     // wrap usernames
     input = replaced;
 
-    // filter out already wrapped text pieces
-    let mut filtered = input.clone();
-    let mut re = Pcre::compile("〈.*〉").unwrap();
+    let mut re: Pcre = Pcre::compile("(?!〈.*)@(?!.*\\-\\-|.*\\-$)[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}").unwrap();
     let matches = re.matches(&input);
-
-    for m in matches {
-        let captured = String::from(m.group(0));
-        filtered = filtered.replace(&captured, "");
-    }
-
-    // find usernames
-    let mut re: Pcre = Pcre::compile("@[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}").unwrap();
-    let matches = re.matches(&filtered);
 
     let mut to_replace: Vec<String> = vec![];
     for m in matches {
@@ -108,7 +97,6 @@ pub fn correct_other(text: String) -> String {
         to_replace.push(captured.clone());
     }
 
-    //replace wrapped usernames in final text
     for word in to_replace {
         let replacement = "〈".to_string() + &word + "〉";
         input = input.replace(&word, &replacement);
@@ -142,7 +130,7 @@ mod as_tests {
 
     #[test]
     fn correct_other_test() {
-        assert_eq!(correct_other(String::from("@ki-d @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
-                   String::from("@ki-d @hello nyan@mail.uz nya@mail.uz https://nyan.com go‘zal @crystalny"));
+        assert_eq!(correct_other(String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
+                   String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go‘zal @crystalny"));
     }
 }
