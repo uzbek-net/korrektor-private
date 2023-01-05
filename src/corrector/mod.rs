@@ -62,11 +62,9 @@ pub fn correct(text: String) -> String {
 
 pub fn correct_other(text: String) -> String {
     let mut input: String = text;
-    let mut compile_options: EnumSet<CompileOption> = EnumSet::new();
-    compile_options.insert(CompileOption::Multiline);
 
     //  wrap mail addresses with brackets
-    let mut re: Pcre = Pcre::compile_with_options("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)", &compile_options).unwrap();
+    let mut re: Pcre = Pcre::compile("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)").unwrap();
     let matches = re.matches(&input);
 
     let mut replaced = input.clone();
@@ -79,7 +77,7 @@ pub fn correct_other(text: String) -> String {
 
     // wrap URLs with brackets
     input = replaced.clone();
-    let mut re: Pcre = Pcre::compile_with_options("(?i)\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]", &compile_options).unwrap();
+    let mut re: Pcre = Pcre::compile("(?i)\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]").unwrap();
     let matches = re.matches(&input);
 
     for m in matches {
@@ -102,7 +100,7 @@ pub fn correct_other(text: String) -> String {
     }
 
     // find usernames
-    let mut re: Pcre = Pcre::compile_with_options("@[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}", &compile_options).unwrap();
+    let mut re: Pcre = Pcre::compile("@[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}").unwrap();
     let matches = re.matches(&filtered);
 
     let mut to_replace: Vec<String> = vec![];
