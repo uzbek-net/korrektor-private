@@ -1,6 +1,7 @@
 use regex::Regex;
-use pcre::Pcre;
 use fancy_regex::Regex as Fancy_re;
+
+use crate::utils;
 
 const CORRECT: [&str; 9] = [
     ("ʻ|ʼ|'|‘|’|‛|′|ʽ|` ʼ"),
@@ -60,47 +61,7 @@ pub fn correct(text: String) -> String {
 }
 
 pub fn correct_other(text: String) -> String {
-    let mut input: String = text;
-
-    //  wrap mail addresses with brackets
-    let mut re: Pcre = Pcre::compile("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)").unwrap();
-    let matches = re.matches(&input);
-
-    let mut replaced = input.clone();
-
-    for m in matches {
-        let captured = String::from(m.group(0));
-        let replacement = String::from("〈") + &*captured + "〉";
-        replaced = replaced.replace(&captured, &replacement);
-    }
-
-    // wrap URLs with brackets
-    input = replaced.clone();
-    let mut re: Pcre = Pcre::compile("(?i)\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]").unwrap();
-    let matches = re.matches(&input);
-
-    for m in matches {
-        let captured = String::from(m.group(0));
-        let replacement = String::from("〈") + &*captured + "〉";
-        replaced = replaced.replace(&captured, &replacement);
-    }
-
-    // wrap usernames
-    input = replaced;
-
-    let mut re: Pcre = Pcre::compile("(?!〈.*)@(?!.*\\-\\-|.*\\-$)[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}").unwrap();
-    let matches = re.matches(&input);
-
-    let mut to_replace: Vec<String> = vec![];
-    for m in matches {
-        let captured = String::from(m.group(0));
-        to_replace.push(captured.clone());
-    }
-
-    for word in to_replace {
-        let replacement = "〈".to_string() + &word + "〉";
-        input = input.replace(&word, &replacement);
-    }
+    let mut input: String = utils::get_wrapped_text(text);
 
     let re = Fancy_re::new("([^〈〉](?![^〈]*〉))+").unwrap();
     for capture in re.captures_iter(&input.clone()) {
