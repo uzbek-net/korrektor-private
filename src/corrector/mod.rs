@@ -3,16 +3,16 @@ use fancy_regex::Regex as Fancy_re;
 
 use crate::utils;
 
-const CORRECT: [&str; 9] = [
-    ("ʻ|ʼ|'|‘|’|‛|′|ʽ|` ʼ"),
-    ("G[ʻʼ'‘’‛′ʽ`] G‘"),
-    ("g[ʻʼ'‘’‛′ʽ`] g‘"),
-    ("O[ʻʼ'‘’‛′ʽ`] O‘"),
-    ("o[ʻʼ'‘’‛′ʽ`] o‘"),
-    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])Яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ]) $1Янада$2"),
-    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ]) $1янада$2"),
-    ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR) $1-$2"),
-    ("(\\d{3,4})\\s+(yil|YIL|y\\.) $1-$2"),
+const CORRECT: [(&str,&str); 9] = [
+    ("ʻ|ʼ|'|‘|’|‛|′|ʽ|`", "ʼ"),
+    ("G[ʻʼ'‘’‛′ʽ`]", "G‘"),
+    ("g[ʻʼ'‘’‛′ʽ`]", "g‘"),
+    ("O[ʻʼ'‘’‛′ʽ`]", "O‘"),
+    ("o[ʻʼ'‘’‛′ʽ`]", "o‘"),
+    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])Яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "$1Янада$2"),
+    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "$1янада$2"),
+    ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR)", "$1-$2"),
+    ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "$1-$2"),
 ];
 
 
@@ -40,12 +40,9 @@ pub fn remove_modifiers(text: String) -> String {
 pub fn correct(text: String) -> String {
     let mut input: String = text;
 
-    for pair in CORRECT.into_iter() {
-        let pattern = pair.split_whitespace().next().unwrap();
-        let replacer = pair.split_whitespace().last().unwrap();
-
+    for (pattern, replacement) in CORRECT.into_iter() {
         let re = Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacer).as_ref().to_string();
+        input = re.replace_all(&input, replacement).as_ref().to_string();
     };
 
     let re = Regex::new(r"(\d+)-(январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр|ЯНВАР|ФЕВРАЛ|МАРТ|АПРЕЛ|МАЙ|ИЮН|ИЮЛ|АВГУСТ|СЕНТЯБР|ОКТЯБР|НОЯБР|ДЕКАБР)").unwrap();
