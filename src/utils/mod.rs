@@ -45,3 +45,14 @@ pub fn get_wrapped_text(text: String) -> String {
 
     text
 }
+
+#[cfg(test)]
+pub mod as_tests {
+    use super::*;
+
+    #[test]
+    fn get_wrapped_text_test() {
+        assert_eq!(get_wrapped_text(String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
+        String::from("〈〈@ki-〉d〉 〈@ki-〉 〈@hello〉 〈nyan〈〈@mail〉〉.uz〉 〈nya〈〈@mail〉〉.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
+    }
+}
