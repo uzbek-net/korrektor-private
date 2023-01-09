@@ -1,9 +1,10 @@
 use regex::Regex;
 use fancy_regex::Regex as Fancy_re;
+use ispell::{IspellError, SpellLauncher};
 
 use crate::utils;
 
-const CORRECT: [(&str,&str); 9] = [
+const CORRECT: [(&str, &str); 9] = [
     ("ʻ|ʼ|'|‘|’|‛|′|ʽ|`", "ʼ"),
     ("G[ʻʼ'‘’‛′ʽ`]", "G‘"),
     ("g[ʻʼ'‘’‛′ʽ`]", "g‘"),
@@ -72,6 +73,25 @@ pub fn correct_other(text: String) -> String {
     input
 }
 
+fn check_spelling(text: &str, lang: &str) -> Vec<IspellError> {
+    let mut language = String::new();
+    match lang {
+        "cyr" => language = "uz-cyr".to_string(),
+        "lat" => language = "uz-lat".to_string(),
+        _ => language = "uz-lat".to_string(),
+    };
+
+    let mut checker = match SpellLauncher::new().hunspell().dictionary(language).launch() {
+        Ok(checker) => checker,
+        Err(_) => panic!("Checker for spelling creation failed!")
+    };
+
+    match checker.check(text) {
+        Ok(errors) => errors,
+        Err(_) => panic!("Error checking by spell checker failed!")
+    }
+}
+
 #[cfg(test)]
 mod as_tests {
     use super::*;
@@ -90,5 +110,39 @@ mod as_tests {
     fn correct_other_test() {
         assert_eq!(correct_other(String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
                    String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go‘zal @crystalny"));
+    }
+
+    #[test]
+    fn check_latin_test() {
+        let errors_lat: Vec<IspellError> =
+            vec![IspellError {
+                misspelled: "chroyli".to_string(),
+                position: 0,
+                suggestions: vec![
+                    "choyli".to_string(),
+                    "chiroyli".to_string(),
+                    "chorpoyli".to_string(),
+                    "choroynali".to_string(),
+                    "choykorli".to_string(),
+                    "chiroyi".to_string(),
+                    "zichroqli".to_string()]
+            }];
+        let errors_cyr: Vec<IspellError> =
+            vec![IspellError {
+                misspelled: "чройли".to_string(),
+                position: 0,
+                suggestions: vec![
+                    "чойли".to_string(),
+                    "чиройли".to_string(),
+                    "чорпойли".to_string(),
+                    "ойлили".to_string(),
+                    "ойликчи".to_string(),
+                    "чоройнали".to_string(),
+                    "бройлерли".to_string()]
+            }];
+
+        assert_eq!(check_spelling("chroyli", "lat"), errors_lat);
+        assert_eq!(check_spelling("chroyli", ""), errors_lat);
+        assert_eq!(check_spelling("чройли", "cyr"), errors_cyr);
     }
 }
