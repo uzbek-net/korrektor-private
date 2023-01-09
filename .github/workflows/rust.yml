@@ -16,9 +16,15 @@ jobs:
 
     steps:
     - uses: actions/checkout@v3
+
+    - name: Install hunspell
+      run: sudo apt -y install hunspell
+
     - name: Build
       run: cargo build --verbose
+
     - name: Run lint
       run: cargo clippy --verbose
+
     - name: Run tests
       run: cargo test --verbose
