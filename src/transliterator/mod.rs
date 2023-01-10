@@ -174,15 +174,10 @@ pub fn to_latin(text: String) -> String {
 pub fn to(text: String, alphabet: &str) -> String {
     let mut input = utils::get_wrapped_text(text);
 
-    let alphabet = match alphabet.is_empty() {
-        true => "lat",
-        false => alphabet
-    };
-
     match alphabet {
         "cyr" => input = to_cyrillic(input),
         "lat" => input = to_latin(input),
-        _ => ()
+        _ => input = to_latin(input)
     }
 
     let re = Fancy_re::new("[〈〉]").unwrap();
