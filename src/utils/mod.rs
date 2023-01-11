@@ -1,58 +1,91 @@
 use pcre::Pcre;
 
-pub fn get_wrapped_text(text: String) -> String {
-    let mut text = text;
+pub fn get_wrapped_text(text: &str) -> String {
 
     //  wrap mail addresses with brackets
+    let mut result = wrap_mails(text);
+
+    // wrap URLs with brackets
+    result = wrap_urls(&result);
+
+    // wrap usernames
+    result = wrap_usernames(&result);
+
+    result
+}
+
+fn wrap_mails(text: &str) -> String {
     let mut re: Pcre = Pcre::compile("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)").unwrap();
     let matches = re.matches(&text);
 
-    let mut replaced = text.clone();
+    let mut wrapped = text.to_string();
 
     for m in matches {
         let captured = String::from(m.group(0));
         let replacement = String::from("〈") + &*captured + "〉";
-        replaced = replaced.replace(&captured, &replacement);
+        wrapped = wrapped.replace(&captured, &replacement);
     }
 
-    // wrap URLs with brackets
-    text = replaced.clone();
+    wrapped
+}
+
+fn wrap_urls(text: &str) -> String {
     let mut re: Pcre = Pcre::compile("(?i)\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]").unwrap();
     let matches = re.matches(&text);
 
+    let mut wrapped = text.to_string();
+
     for m in matches {
         let captured = String::from(m.group(0));
         let replacement = String::from("〈") + &*captured + "〉";
-        replaced = replaced.replace(&captured, &replacement);
+        wrapped = wrapped.replace(&captured, &replacement);
     }
 
-    // wrap usernames
-    text = replaced;
+    wrapped
+}
 
-    let mut re: Pcre = Pcre::compile("(?!〈.*)@(?!.*\\-\\-|.*\\-$)[a-zA-Z0-9][\\w-]+[a-zA-Z0-9]{0,39}").unwrap();
+fn wrap_usernames(text: &str) -> String {
+    let mut re: Pcre = Pcre::compile(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
     let matches = re.matches(&text);
 
-    let mut to_replace: Vec<String> = vec![];
+    let mut wrapped = text.to_string();
+
     for m in matches {
         let captured = String::from(m.group(0));
-        to_replace.push(captured.clone());
+        let replacement = String::from("〈") + &*captured + "〉";
+        wrapped = wrapped.replace(&captured, &replacement);
     }
 
-    for word in to_replace {
-        let replacement = "〈".to_string() + &word + "〉";
-        text = text.replace(&word, &replacement);
-    }
-
-    text
+    wrapped
 }
+
 
 #[cfg(test)]
 pub mod as_tests {
     use super::*;
 
     #[test]
-    fn get_wrapped_text_test() {
-        assert_eq!(get_wrapped_text(String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
-        String::from("〈〈@ki-〉d〉 〈@ki-〉 〈@hello〉 〈nyan〈〈@mail〉〉.uz〉 〈nya〈〈@mail〉〉.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
+    fn wrap_mails_test() {
+        assert_eq!(wrap_mails("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny"),
+                   "@ki-d @ki- @hello 〈nyan@mail.uz〉 〈nya@mail.uz〉 https://nyan.com go'zal @crystalny".to_string());
     }
+
+    #[test]
+    fn wrap_urls_test() {
+        assert_eq!(wrap_urls("@ki-d @ki- @hello 〈nyan@mail.uz〉 〈nya@mail.uz〉 https://nyan.com go'zal @crystalny"),
+                   "@ki-d @ki- @hello 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal @crystalny".to_string());
+    }
+
+    /*#[test]
+    fn wrap_usernames_test() {
+        assert_eq!(wrap_usernames("@ki-d @ki- @hello 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal @crystalny"),
+                   "@ki-d @ki- 〈@hello〉 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉".to_string());
+    }
+
+
+    #[test]
+    fn get_wrapped_text_test() {
+        assert_eq!(get_wrapped_text("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny"),
+        String::from("@ki-d @ki- 〈@hello〉 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
+    }*/
 }

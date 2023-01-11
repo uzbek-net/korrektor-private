@@ -172,7 +172,7 @@ pub fn to_latin(text: String) -> String {
 }
 
 pub fn to(text: String, alphabet: &str) -> String {
-    let mut input = utils::get_wrapped_text(text);
+    let mut input = utils::get_wrapped_text(&text);
 
     match alphabet {
         "cyr" => input = to_cyrillic(input),
