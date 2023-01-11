@@ -2,8 +2,6 @@ use regex::Regex;
 use fancy_regex::Regex as Fancy_re;
 use ispell::{IspellError, SpellLauncher};
 
-use crate::utils;
-
 const CORRECT: [(&str, &str); 9] = [
     ("ʻ|ʼ|'|‘|’|‛|′|ʽ|`", "ʼ"),
     ("G[ʻʼ'‘’‛′ʽ`]", "G‘"),
@@ -58,27 +56,42 @@ pub fn correct(text: String) -> String {
     input
 }
 
-pub fn correct_other(text: String) -> String {
-    let mut input: String = utils::get_wrapped_text(text);
+/*pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<IspellError> {
+    // wrap url, mail addresses, and usernames
+    let mut input: String = utils::get_wrapped_text(&text);
 
-    let re = Fancy_re::new("([^〈〉](?![^〈]*〉))+").unwrap();
-    for capture in re.captures_iter(&input.clone()) {
-        let capture = &capture.unwrap()[0].to_string();
-        input = input.replace(capture, &correct(capture.clone()));
-    }
+    let mut corrections = check_wrapped_text(input, lang);
 
+    // correct suggestions according to uzbek rules in const CORRECT
+
+
+    // remove wrappings
     let re = Fancy_re::new("[〈〉]").unwrap();
     input = re.replace_all(&input, "").to_string();
 
     input
+}*/
+
+fn check_wrapped_text(text: String, lang: &str) -> Vec<IspellError> {
+    let mut corrections: Vec<IspellError> = vec![];
+
+    let re = Fancy_re::new("([^〈〉](?![^〈]*〉))+").unwrap();
+    for capture in re.captures_iter(&text.clone()) {
+        let capture = &capture.unwrap()[0].to_string();
+
+        // add spell checker result to corrections
+        let correction = check_spelling(capture, lang);
+        corrections.extend(correction);
+    }
+
+    corrections
 }
 
 fn check_spelling(text: &str, lang: &str) -> Vec<IspellError> {
-    let mut language = String::new();
-    match lang {
-        "cyr" => language = "uz-cyr".to_string(),
-        "lat" => language = "uz-lat".to_string(),
-        _ => language = "uz-lat".to_string(),
+    let language = match lang {
+        "cyr" => "uz-cyr".to_string(),
+        "lat" => "uz-lat".to_string(),
+        _ => "uz-lat".to_string(),
     };
 
     let mut checker = match SpellLauncher::new().hunspell().dictionary(language).launch() {
@@ -104,12 +117,6 @@ mod as_tests {
     #[test]
     fn correct_test() {
         assert_eq!(correct(String::from("2022-йил 12 yanvar")), String::from("2022 йил 12-yanvar"));
-    }
-
-    #[test]
-    fn correct_other_test() {
-        assert_eq!(correct_other(String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny")),
-                   String::from("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go‘zal @crystalny"));
     }
 
     #[test]
@@ -145,4 +152,9 @@ mod as_tests {
         assert_eq!(check_spelling("chroyli", ""), errors_lat);
         assert_eq!(check_spelling("чройли", "cyr"), errors_cyr);
     }
+
+    /*#[test]
+    fn check_wrapped_text_test() {
+        assert_eq!(check_wrapped_text("@hello nyan@mail.uz nya@mail.uz go'zal @hellu".to_string(), "lat"), vec![]);
+    }*/
 }
