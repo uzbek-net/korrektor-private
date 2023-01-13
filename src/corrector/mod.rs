@@ -1,6 +1,7 @@
 use regex::Regex;
 use fancy_regex::Regex as Fancy_re;
 use ispell::{IspellError, SpellLauncher};
+use crate::utils;
 
 const CORRECT: [(&str, &str); 9] = [
     ("ʻ|ʼ|'|‘|’|‛|′|ʽ|`", "ʼ"),
@@ -15,8 +16,8 @@ const CORRECT: [(&str, &str); 9] = [
 ];
 
 
-pub fn remove_modifiers(text: String) -> String {
-    let mut input = text;
+pub fn remove_modifiers(text: &str) -> String {
+    let mut input = text.to_string();
 
     let mut re = Regex::new(r"\b[A-Z]+[a-z]+[A-Z]+[a-z]*(\b)|(\b)[A-Z]{2,}[a-z]*\b").unwrap();
     input = re.replace_all(&input, "").as_ref().to_string();
@@ -36,8 +37,8 @@ pub fn remove_modifiers(text: String) -> String {
     input
 }
 
-pub fn correct(text: String) -> String {
-    let mut input: String = text;
+pub fn correct(text: &str) -> String {
+    let mut input: String = text.to_string();
 
     for (pattern, replacement) in CORRECT.into_iter() {
         let re = Regex::new(pattern).unwrap();
@@ -56,21 +57,12 @@ pub fn correct(text: String) -> String {
     input
 }
 
-/*pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<IspellError> {
+pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<IspellError> {
     // wrap url, mail addresses, and usernames
-    let mut input: String = utils::get_wrapped_text(&text);
+    let input: String = utils::get_wrapped_text(text);
 
-    let mut corrections = check_wrapped_text(input, lang);
-
-    // correct suggestions according to uzbek rules in const CORRECT
-
-
-    // remove wrappings
-    let re = Fancy_re::new("[〈〉]").unwrap();
-    input = re.replace_all(&input, "").to_string();
-
-    input
-}*/
+    check_wrapped_text(&input, lang)
+}
 
 fn check_wrapped_text(text: &str, lang: &str) -> Vec<IspellError> {
     let mut corrections: Vec<IspellError> = vec![];
@@ -111,12 +103,12 @@ mod as_tests {
 
     #[test]
     fn remove_modifiers_test() {
-        assert_eq!(remove_modifiers(String::from("stul- stul-ku")), String::from("stul  stul"));
+        assert_eq!(remove_modifiers("stul- stul-ku"), String::from("stul  stul"));
     }
 
     #[test]
     fn correct_test() {
-        assert_eq!(correct(String::from("2022-йил 12 yanvar")), String::from("2022 йил 12-yanvar"));
+        assert_eq!(correct("2022-йил 12 yanvar"), String::from("2022 йил 12-yanvar"));
     }
 
     #[test]
@@ -156,5 +148,10 @@ mod as_tests {
     #[test]
     fn check_wrapped_text_test() {
         assert_eq!(check_wrapped_text("〈@hello〉 〈〈nyan@mail.uz〉〉 〈〈nya@mail.uz〉〉 〈https://nyan.com〉 go'zal 〈@crystalny〉", "lat"), vec![]);
+    }
+
+    #[test]
+    fn get_suggestions_test() {
+        assert_eq!(get_correction_suggestions("@hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny", "lat"), vec![]);
     }
 }
