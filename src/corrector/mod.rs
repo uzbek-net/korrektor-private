@@ -153,8 +153,8 @@ mod as_tests {
         assert_eq!(check_spelling("чройли", "cyr"), errors_cyr);
     }
 
-    /*#[test]
+    #[test]
     fn check_wrapped_text_test() {
-        assert_eq!(check_wrapped_text("@hello nyan@mail.uz nya@mail.uz go'zal @hellu".to_string(), "lat"), vec![]);
-    }*/
+        assert_eq!(check_wrapped_text("〈〈@ki-〉d〉 〈@ki-〉 〈@hello〉 〈〈nyan@mail.uz〉〉 〈〈nya@mail.uz〉〉 〈https://nyan.com〉 go'zal 〈@crystalny〉".to_string(), "lat"), vec![]);
+    }
 }

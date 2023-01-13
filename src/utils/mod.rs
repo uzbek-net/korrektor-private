@@ -45,7 +45,7 @@ fn wrap_urls(text: &str) -> String {
 }
 
 fn wrap_usernames(text: &str) -> String {
-    let mut re: Pcre = Pcre::compile(r"(?!〈.*)@(?!.*\-\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}(?!.*〉)").unwrap();
+    let mut re: Pcre = Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)|@(?!.*\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}").unwrap();
     let matches = re.matches(&text);
 
     let mut wrapped = text.to_string();
@@ -76,16 +76,16 @@ pub mod as_tests {
                    "@ki-d @ki- @hello 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal @crystalny".to_string());
     }
 
-    /*#[test]
+    #[test]
     fn wrap_usernames_test() {
         assert_eq!(wrap_usernames("@ki-d @ki- @hello 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal @crystalny"),
-                   "@ki-d @ki- 〈@hello〉 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉".to_string());
+                   "@ki-d @ki- 〈@hello〉 〈〈nyan@mail.uz〉〉 〈〈nya@mail.uz〉〉 〈https://nyan.com〉 go'zal 〈@crystalny〉".to_string());
     }
 
 
     #[test]
     fn get_wrapped_text_test() {
         assert_eq!(get_wrapped_text("@ki-d @ki- @hello nyan@mail.uz nya@mail.uz https://nyan.com go'zal @crystalny"),
-        String::from("@ki-d @ki- 〈@hello〉 〈nyan@mail.uz〉 〈nya@mail.uz〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
-    }*/
+        String::from("@ki-d @ki- 〈@hello〉 〈〈nyan@mail.uz〉〉 〈〈nya@mail.uz〉〉 〈https://nyan.com〉 go'zal 〈@crystalny〉"));
+    }
 }
