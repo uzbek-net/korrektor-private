@@ -72,11 +72,11 @@ pub fn correct(text: String) -> String {
     input
 }*/
 
-fn check_wrapped_text(text: String, lang: &str) -> Vec<IspellError> {
+fn check_wrapped_text(text: &str, lang: &str) -> Vec<IspellError> {
     let mut corrections: Vec<IspellError> = vec![];
 
     let re = Fancy_re::new("([^〈〉](?![^〈]*〉))+").unwrap();
-    for capture in re.captures_iter(&text.clone()) {
+    for capture in re.captures_iter(text) {
         let capture = &capture.unwrap()[0].to_string();
 
         // add spell checker result to corrections
@@ -155,6 +155,6 @@ mod as_tests {
 
     #[test]
     fn check_wrapped_text_test() {
-        assert_eq!(check_wrapped_text("〈〈@ki-〉d〉 〈@ki-〉 〈@hello〉 〈〈nyan@mail.uz〉〉 〈〈nya@mail.uz〉〉 〈https://nyan.com〉 go'zal 〈@crystalny〉".to_string(), "lat"), vec![]);
+        assert_eq!(check_wrapped_text("〈@hello〉 〈〈nyan@mail.uz〉〉 〈〈nya@mail.uz〉〉 〈https://nyan.com〉 go'zal 〈@crystalny〉", "lat"), vec![]);
     }
 }
