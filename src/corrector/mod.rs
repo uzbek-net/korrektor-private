@@ -57,6 +57,8 @@ pub fn correct(text: &str) -> String {
     input
 }
 
+// TODO: @katsuki-yuri Implement #[derive(Serialize, Deserialize)] for IspellError
+
 pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<IspellError> {
     // wrap url, mail addresses, and usernames
     let input: String = utils::get_wrapped_text(text);
