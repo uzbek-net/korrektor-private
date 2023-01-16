@@ -20,7 +20,7 @@ jobs:
         run: sudo apt -y install hunspell ispell aspell
 
       - name: Install datasets
-        run: sudo cp -R ./data /usr/share/hunspell
+        run: sudo rm -rf /usr/share/hunspell && sudo cp -R ./data /usr/share/hunspell
 
       - name: Build
         run: cargo build --verbose
