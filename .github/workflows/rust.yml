@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v3
 
       - name: Install hunspell
-        run: sudo apt -y install hunspell
+        run: sudo apt -y install hunspell ispell aspell
 
       - name: Build
         run: cargo build --verbose
