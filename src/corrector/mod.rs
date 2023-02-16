@@ -22,9 +22,6 @@ pub fn remove_modifiers(text: &str) -> String {
     let mut re = Regex::new(r"\b[A-Z]+[a-z]+[A-Z]+[a-z]*(\b)|(\b)[A-Z]{2,}[a-z]*\b").unwrap();
     input = re.replace_all(&input, "").as_ref().to_string();
 
-    re = Regex::new(r"([aouei]g|[aouei]g‘)\-(a|u)\b").unwrap();
-    input = re.replace_all(&input, "$1г$2").as_ref().to_string();
-
     re = Regex::new(r"\-(a|ku|yu|u|da|ya|chi)\b").unwrap();
     input = re.replace_all(&input, "").as_ref().to_string();
 
@@ -56,8 +53,6 @@ pub fn correct(text: &str) -> String {
 
     input
 }
-
-// TODO: @katsuki-yuri Implement #[derive(Serialize, Deserialize)] for IspellError
 
 pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<IspellError> {
     // wrap url, mail addresses, and usernames
