@@ -1,14 +1,10 @@
-use pcre::Pcre;
+use pcre::{MatchIterator, Pcre};
 
+// wrapping special text with 〈〉 to avoid correction and transliteration
 pub fn get_wrapped_text(text: &str) -> String {
 
-    //  wrap mail addresses with brackets
     let mut result = wrap_mails(text);
-
-    // wrap URLs with brackets
     result = wrap_urls(&result);
-
-    // wrap usernames
     result = wrap_usernames(&result);
 
     result
@@ -16,47 +12,35 @@ pub fn get_wrapped_text(text: &str) -> String {
 
 fn wrap_mails(text: &str) -> String {
     let mut re: Pcre = Pcre::compile("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)").unwrap();
-    let matches = re.matches(&text);
+    let matches = re.matches(text);
 
-    let mut wrapped = text.to_string();
-
-    for m in matches {
-        let captured = String::from(m.group(0));
-        let replacement = String::from("〈") + &*captured + "〉";
-        wrapped = wrapped.replace(&captured, &replacement);
-    }
-
-    wrapped
+    wrap_matches(text, matches)
 }
 
 fn wrap_urls(text: &str) -> String {
     let mut re: Pcre = Pcre::compile("(?i)\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]").unwrap();
-    let matches = re.matches(&text);
+    let matches = re.matches(text);
 
-    let mut wrapped = text.to_string();
-
-    for m in matches {
-        let captured = String::from(m.group(0));
-        let replacement = String::from("〈") + &*captured + "〉";
-        wrapped = wrapped.replace(&captured, &replacement);
-    }
-
-    wrapped
+    wrap_matches(text, matches)
 }
 
 fn wrap_usernames(text: &str) -> String {
     let mut re: Pcre = Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)|@(?!.*\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}").unwrap();
-    let matches = re.matches(&text);
+    let matches = re.matches(text);
 
-    let mut wrapped = text.to_string();
+    wrap_matches(text, matches)
+}
+
+fn wrap_matches(text: &str, matches: MatchIterator) -> String{
+    let mut result = text.to_string();
 
     for m in matches {
         let captured = String::from(m.group(0));
         let replacement = String::from("〈") + &*captured + "〉";
-        wrapped = wrapped.replace(&captured, &replacement);
+        result = result.replace(&captured, &replacement);
     }
 
-    wrapped
+    result
 }
 
 
