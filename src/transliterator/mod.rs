@@ -7,19 +7,13 @@ use crate::utils;
 pub fn to_cyrillic(text: String) -> String {
     let mut input = text;
 
-    for (pattern, replacement) in constants::TO_CYR {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
-    }
+    input = replace_pairs(&input, Box::new(constants::TO_CYR));
 
     let re = Fancy_re::new("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ\\?\\!\\.0-9])(“|”|\")").unwrap();
     input = re.replace_all(&input, "$1»").as_ref().to_string();
 
     // transliterate prefix constant values of words
-    for (pattern, replacement) in constants::PRE_RETRANSLIT {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
-    }
+    input = replace_pairs(&input, Box::new(constants::PRE_RETRANSLIT));
 
     // transliterate whole constant words
     for (pattern, replacement) in constants::RETRANSLIT {
@@ -39,16 +33,10 @@ pub fn to_cyrillic(text: String) -> String {
     }
 
     // transliterate postfix constant values of words
-    for (pattern, replacement) in constants::POST_RETRANSLIT {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
-    }
+    input = replace_pairs(&input, Box::new(constants::POST_RETRANSLIT));
 
     // replace special characters
-    for (pattern, replacement) in constants::TO_CYR_SUB {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
-    }
+    input = replace_pairs(&input, Box::new(constants::TO_CYR_SUB));
 
     // replace latin letters with cyrillic ones
     let mut i = 0;
@@ -59,10 +47,7 @@ pub fn to_cyrillic(text: String) -> String {
     }
 
     // correct other cases
-    for (pattern, replacement) in constants::TO_CYR_CORRECT {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
-    }
+    input = replace_pairs(&input, Box::new(constants::TO_CYR_CORRECT));
 
     input
 }
@@ -70,10 +55,7 @@ pub fn to_cyrillic(text: String) -> String {
 pub fn to_latin(text: String) -> String {
     let mut input = text;
 
-    for (pattern, replacement) in constants::PRE_TO_LATIN {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
-    }
+    input = replace_pairs(&input, Box::new(constants::PRE_TO_LATIN));
 
     let mut i = 0;
     while i < constants::CYRILLIC_C2L.len() {
@@ -82,10 +64,7 @@ pub fn to_latin(text: String) -> String {
         i += 1;
     }
 
-    for (pattern, replacement) in constants::TO_LATIN {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
-    }
+    input = replace_pairs(&input, Box::new(constants::TO_LATIN));
 
     input
 }
@@ -101,6 +80,17 @@ pub fn to(text: String, alphabet: &str) -> String {
 
     let re = Fancy_re::new("[〈〉]").unwrap();
     input = re.replace_all(&input, "").to_string();
+
+    input
+}
+
+fn replace_pairs(input: &str, constant: Box<[(&str, &str)]>) -> String {
+    let mut input = input.to_string();
+
+    for (pattern, replacement) in constant.as_ref() {
+        let re = regex::Regex::new(pattern).unwrap();
+        input = re.replace_all(&input, *replacement).as_ref().to_string();
+    }
 
     input
 }
