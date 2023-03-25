@@ -22,10 +22,10 @@ pub fn remove_modifiers(text: &str) -> String {
     let mut re = Regex::new(r"\b[A-Z]+[a-z]+[A-Z]+[a-z]*(\b)|(\b)[A-Z]{2,}[a-z]*\b").unwrap();
     input = re.replace_all(&input, "").as_ref().to_string();
 
-    re = Regex::new(r"\-(a|ku|yu|u|da|ya|chi)\b").unwrap();
+    re = Regex::new(r"-(a|ku|yu|u|da|ya|chi)\b").unwrap();
     input = re.replace_all(&input, "").as_ref().to_string();
 
-    re = Regex::new(r"\-").unwrap();
+    re = Regex::new(r"-").unwrap();
     input = re.replace_all(&input, " ").as_ref().to_string();
 
     re = Regex::new(r"([^a-zA-Z\-‘’])\b").unwrap();
