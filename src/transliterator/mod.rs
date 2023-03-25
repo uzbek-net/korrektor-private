@@ -39,12 +39,7 @@ pub fn to_cyrillic(text: String) -> String {
     input = replace_pairs(&input, Box::new(constants::TO_CYR_SUB));
 
     // replace latin letters with cyrillic ones
-    let mut i = 0;
-    while i < constants::LATIN_L2C.len() {
-        let re = regex::Regex::new(constants::LATIN_L2C[i]).unwrap();
-        input = re.replace_all(&input, constants::CYRILLIC_L2C[i]).as_ref().to_string();
-        i += 1;
-    }
+    input = replace_letters(&input, Box::new(constants::LATIN_L2C), Box::new(constants::CYRILLIC_L2C));
 
     // correct other cases
     input = replace_pairs(&input, Box::new(constants::TO_CYR_CORRECT));
@@ -57,12 +52,7 @@ pub fn to_latin(text: String) -> String {
 
     input = replace_pairs(&input, Box::new(constants::PRE_TO_LATIN));
 
-    let mut i = 0;
-    while i < constants::CYRILLIC_C2L.len() {
-        let re = regex::Regex::new(constants::CYRILLIC_C2L[i]).unwrap();
-        input = re.replace_all(&input, constants::LATIN_C2L[i]).as_ref().to_string();
-        i += 1;
-    }
+    input = replace_letters(&input, Box::new(constants::CYRILLIC_C2L), Box::new(constants::LATIN_C2L));
 
     input = replace_pairs(&input, Box::new(constants::TO_LATIN));
 
@@ -90,6 +80,19 @@ fn replace_pairs(input: &str, constant: Box<[(&str, &str)]>) -> String {
     for (pattern, replacement) in constant.as_ref() {
         let re = regex::Regex::new(pattern).unwrap();
         input = re.replace_all(&input, *replacement).as_ref().to_string();
+    }
+
+    input
+}
+
+fn replace_letters(input: &str, input_alphabet: Box<[&str]>, output_alphabet: Box<[&str]>) -> String {
+    let mut input = input.to_string();
+
+    let mut i = 0;
+    while i < input_alphabet.len() {
+        let re = regex::Regex::new(input_alphabet[i]).unwrap();
+        input = re.replace_all(&input, output_alphabet[i]).as_ref().to_string();
+        i += 1;
     }
 
     input
