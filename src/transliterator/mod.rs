@@ -1,25 +1,24 @@
 pub(crate) mod constants;
-
 use inflector::Inflector;
 use crate::utils;
 
 pub fn to_cyrillic(text: String) -> String {
     let mut input = text;
 
-    input = replace_pairs(&input, Box::new(constants::TO_CYR));
+    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_CYR));
 
     let re = regex::Regex::new("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ?!.0-9])(“|”|\")").unwrap();
     input = re.replace_all(&input, "$1»").as_ref().to_string();
 
-    input = replace_pairs(&input, Box::new(constants::PRE_RETRANSLIT));
+    input = korrektor_utils::replace_pairs(&input, Box::new(constants::PRE_RETRANSLIT));
 
     // replace constant words from constants::RETRANSLIT
     input = retransliterate(&input);
 
-    input = replace_pairs(&input, Box::new(constants::POST_RETRANSLIT));
-    input = replace_pairs(&input, Box::new(constants::TO_CYR_SUB));
+    input = korrektor_utils::replace_pairs(&input, Box::new(constants::POST_RETRANSLIT));
+    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_CYR_SUB));
     input = replace_letters(&input, Box::new(constants::LATIN_L2C), Box::new(constants::CYRILLIC_L2C));
-    input = replace_pairs(&input, Box::new(constants::TO_CYR_CORRECT));
+    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_CYR_CORRECT));
 
     input
 }
@@ -27,11 +26,11 @@ pub fn to_cyrillic(text: String) -> String {
 pub fn to_latin(text: String) -> String {
     let mut input = text;
 
-    input = replace_pairs(&input, Box::new(constants::PRE_TO_LATIN));
+    input = korrektor_utils::replace_pairs(&input, Box::new(constants::PRE_TO_LATIN));
 
     input = replace_letters(&input, Box::new(constants::CYRILLIC_C2L), Box::new(constants::LATIN_C2L));
 
-    input = replace_pairs(&input, Box::new(constants::TO_LATIN));
+    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_LATIN));
 
     input
 }
@@ -50,17 +49,6 @@ pub fn to(text: String, alphabet: &str) -> String {
     // unwrap special text
     let re = regex::Regex::new("[〈〉]").unwrap();
     input = re.replace_all(&input, "").to_string();
-
-    input
-}
-
-fn replace_pairs(input: &str, constant: Box<[(&str, &str)]>) -> String {
-    let mut input = input.to_string();
-
-    for (pattern, replacement) in constant.as_ref() {
-        let re = regex::Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, *replacement).as_ref().to_string();
-    }
 
     input
 }

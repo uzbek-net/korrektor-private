@@ -1,4 +1,4 @@
-use pcre::{MatchIterator, Pcre};
+use pcre::Pcre;
 
 // wrapping special text with 〈〉 to avoid correction and transliteration
 pub fn get_wrapped_text(text: &str) -> String {
@@ -14,33 +14,21 @@ fn wrap_mails(text: &str) -> String {
     let mut re: Pcre = Pcre::compile("([\\w-]+(?:\\.[\\w-]+)*)@((?:[\\w-]+\\.)*\\w[\\w-]{0,66})\\.([a-z]{2,6}(?:\\.[a-z]{2})?)").unwrap();
     let matches = re.matches(text);
 
-    wrap_matches(text, matches)
+    korrektor_utils::wrap_matches(text, matches)
 }
 
 fn wrap_urls(text: &str) -> String {
     let mut re: Pcre = Pcre::compile("(?i)\\b(?:(?:https?|ftp|file|ssh):\\/\\/|www\\.|ftp\\.)[-A-Z0-9+&@#\\/%=~_|$?!:,.]*[A-Z0-9+&@#\\/%=~_|$]").unwrap();
     let matches = re.matches(text);
 
-    wrap_matches(text, matches)
+    korrektor_utils::wrap_matches(text, matches)
 }
 
 fn wrap_usernames(text: &str) -> String {
     let mut re: Pcre = Pcre::compile(r"([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)|@(?!.*\-|.*\-$)[a-zA-Z0-9][\w-]+[a-zA-Z0-9]{0,39}").unwrap();
     let matches = re.matches(text);
 
-    wrap_matches(text, matches)
-}
-
-fn wrap_matches(text: &str, matches: MatchIterator) -> String{
-    let mut result = text.to_string();
-
-    for m in matches {
-        let captured = String::from(m.group(0));
-        let replacement = String::from("〈") + &*captured + "〉";
-        result = result.replace(&captured, &replacement);
-    }
-
-    result
+    korrektor_utils::wrap_matches(text, matches)
 }
 
 
