@@ -6,7 +6,7 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-korrektor-utils = "0.1.1"
+korrektor-utils = "0.1.2"
 regex = "1.7.0"
 fancy-regex = "0.10.0"
 pcre = "0.2.3"
