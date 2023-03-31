@@ -1,5 +1,5 @@
-use regex::Regex;
-use fancy_regex::Regex as Fancy_re;
+use regex;
+use fancy_regex;
 use ispell::{IspellError, SpellLauncher};
 use crate::utils;
 
@@ -19,17 +19,17 @@ const CORRECT: [(&str, &str); 9] = [
 pub fn remove_modifiers(text: &str) -> String {
     let mut input = text.to_string();
 
-    let mut re = Regex::new(r"\b[A-Z]+[a-z]+[A-Z]+[a-z]*(\b)|(\b)[A-Z]{2,}[a-z]*\b").unwrap();
-    input = re.replace_all(&input, "").as_ref().to_string();
+    let mut re = regex::Regex::new(r"\b[A-Z]+[a-z]+[A-Z]+[a-z]*(\b)|(\b)[A-Z]{2,}[a-z]*\b").unwrap();
+    input = re.replace_all(&input, "").to_string();
 
-    re = Regex::new(r"-(a|ku|yu|u|da|ya|chi)\b").unwrap();
-    input = re.replace_all(&input, "").as_ref().to_string();
+    re = regex::Regex::new(r"-(a|ku|yu|u|da|ya|chi)\b").unwrap();
+    input = re.replace_all(&input, "").to_string();
 
-    re = Regex::new(r"-").unwrap();
-    input = re.replace_all(&input, " ").as_ref().to_string();
+    re = regex::Regex::new(r"-").unwrap();
+    input = re.replace_all(&input, " ").to_string();
 
-    re = Regex::new(r"([^a-zA-Z\-‘’])\b").unwrap();
-    input = re.replace_all(&input, "$1").as_ref().to_string();
+    re = regex::Regex::new(r"([^a-zA-Z\-‘’])\b").unwrap();
+    input = re.replace_all(&input, "$1").to_string();
 
     input
 }
@@ -38,18 +38,18 @@ pub fn correct(text: &str) -> String {
     let mut input: String = text.to_string();
 
     for (pattern, replacement) in CORRECT.into_iter() {
-        let re = Regex::new(pattern).unwrap();
-        input = re.replace_all(&input, replacement).as_ref().to_string();
+        let re = regex::Regex::new(pattern).unwrap();
+        input = re.replace_all(&input, replacement).to_string();
     };
 
-    let re = Regex::new(r"(\d+)-(январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр|ЯНВАР|ФЕВРАЛ|МАРТ|АПРЕЛ|МАЙ|ИЮН|ИЮЛ|АВГУСТ|СЕНТЯБР|ОКТЯБР|НОЯБР|ДЕКАБР)").unwrap();
-    input = re.replace_all(&input, "$1 $2").as_ref().to_string();
-    let re = Regex::new(r"(\d+)-(йил|ЙИЛ|й\.)").unwrap();
-    input = re.replace_all(&input, "$1 $2").as_ref().to_string();
-    let re = Regex::new(r"\bnuqtai nazar").unwrap();
-    input = re.replace_all(&input, "nuqtayi nazar").as_ref().to_string();
-    let re = Regex::new(r"\btarjimai hol").unwrap();
-    input = re.replace_all(&input, "tarjimayi hol").as_ref().to_string();
+    let re = regex::Regex::new(r"(\d+)-(январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр|ЯНВАР|ФЕВРАЛ|МАРТ|АПРЕЛ|МАЙ|ИЮН|ИЮЛ|АВГУСТ|СЕНТЯБР|ОКТЯБР|НОЯБР|ДЕКАБР)").unwrap();
+    input = re.replace_all(&input, "$1 $2").to_string();
+    let re = regex::Regex::new(r"(\d+)-(йил|ЙИЛ|й\.)").unwrap();
+    input = re.replace_all(&input, "$1 $2").to_string();
+    let re = regex::Regex::new(r"\bnuqtai nazar").unwrap();
+    input = re.replace_all(&input, "nuqtayi nazar").to_string();
+    let re = regex::Regex::new(r"\btarjimai hol").unwrap();
+    input = re.replace_all(&input, "tarjimayi hol").to_string();
 
     input
 }
@@ -64,7 +64,7 @@ pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<IspellError> {
 fn check_wrapped_text(text: &str, lang: &str) -> Vec<IspellError> {
     let mut corrections: Vec<IspellError> = vec![];
 
-    let re = Fancy_re::new("([^〈〉](?![^〈]*〉))+").unwrap();
+    let re = fancy_regex::Regex::new("([^〈〉](?![^〈]*〉))+").unwrap();
     for capture in re.captures_iter(text) {
         let capture = &capture.unwrap()[0].to_string();
 
@@ -121,7 +121,7 @@ mod as_tests {
                     "choroynali".to_string(),
                     "choykorli".to_string(),
                     "chiroyi".to_string(),
-                    "zichroqli".to_string()]
+                    "zichroqli".to_string()],
             }];
         let errors_cyr: Vec<IspellError> =
             vec![IspellError {
@@ -134,7 +134,7 @@ mod as_tests {
                     "ойлили".to_string(),
                     "ойликчи".to_string(),
                     "чоройнали".to_string(),
-                    "бройлерли".to_string()]
+                    "бройлерли".to_string()],
             }];
 
         assert_eq!(check_spelling("chroyli", "lat"), errors_lat);
