@@ -1,6 +1,6 @@
 #![allow(unused)]
 
-pub const TO_CYR: [(&str, &str); 19] = [
+pub const TO_CYR: &[(&str, &str)] = &[
   ("G[ʻʼ'‘’‛′ʽ`]", "Ғ"),
   ("g[ʻʼ'‘’‛′ʽ`]", "ғ"),
   ("O[ʻʼ'‘’‛′ʽ`]", "Ў"),
@@ -22,7 +22,7 @@ pub const TO_CYR: [(&str, &str); 19] = [
   ("-a\\b", "a"),
 ];
 
-pub const TO_CYR_SUB: [(&str, &str); 8] = [
+pub const TO_CYR_SUB: &[(&str, &str)] = &[
   ("ʼ([A-Z])", "Ъ$1"),
   ("ʼ([a-z])/", "ъ$1"),
   ("([ОЕAOEА])ʼ", "$1Ъ"),
@@ -33,7 +33,7 @@ pub const TO_CYR_SUB: [(&str, &str); 8] = [
   ("\\[Ь\\]([^\\w])|\\[Ь\\]$", "Ь$1"),
 ];
 
-pub const TO_CYR_CORRECT: [(&str, &str); 7] = [
+pub const TO_CYR_CORRECT: &[(&str, &str)] = &[
   ("^E|([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])E|([\\s+])E", "$1$2Э"),
   ("^e|([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])e|([\\s+])e", "$1$2э"),
   ("e", "е"),
@@ -43,14 +43,14 @@ pub const TO_CYR_CORRECT: [(&str, &str); 7] = [
   ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "$1-$2"),
 ];
 
-pub const PRE_TO_LATIN: [(&str, &str); 4] = [
+pub const PRE_TO_LATIN: &[(&str, &str)] = &[
   ("\"([^\"]+)\"", "“$1”"),
   ("«([^»]+)»", "“$1”"),
   ("([ДЗН])ЪЮ", "$1YU"),
   ("([дзн])ъю", "$1yu"),
 ];
 
-pub const TO_LATIN: [(&str, &str); 26] = [
+pub const TO_LATIN: &[(&str, &str)] = &[
   ("([A-Z])Ё|Ё([A-Z])", "$1YO$2"),
   ("Ё([a-z])|Ё(\\s+)|Ё", "Yo$1$2"),
   ("([A-Z])Ч|Ч([A-Z])", "$1CH$2"),
@@ -79,7 +79,7 @@ pub const TO_LATIN: [(&str, &str); 26] = [
   ("\\btarjimai hol", "tarjimayi hol"),
 ];
 
-pub const RETRANSLIT: [(&str, &str); 1313] = [
+pub const RETRANSLIT: &[(&str, &str)] = &[
   ("balneofizioterapevtik", "бальнеофизиотерапевтик"),
   ("elektrolyuminessensiya", "электролюминесценция"),
   ("psevdoreminissensiya", "псевдореминисценция"),
@@ -1395,7 +1395,7 @@ pub const RETRANSLIT: [(&str, &str); 1313] = [
   ("York", "Йорк"),
 ];
 
-pub const PRE_RETRANSLIT: [(&str, &str); 33] = [
+pub const PRE_RETRANSLIT: &[(&str, &str)] = &[
   ("sirka", "сирка"),
   ("singari", "сингари"),
   ("prinsip", "принцип"),
@@ -1431,7 +1431,7 @@ pub const PRE_RETRANSLIT: [(&str, &str); 33] = [
   ("JINSIYAT", "ЖИНСИЯТ"),
 ];
 
-pub const POST_RETRANSLIT: [(&str, &str); 46] = [
+pub const POST_RETRANSLIT: &[(&str, &str)] = &[
   ("bsiya", "бция"),
   ("bsion", "бцион"),
   ("ksiya", "кция"),
@@ -1480,17 +1480,17 @@ pub const POST_RETRANSLIT: [(&str, &str); 46] = [
   ("SIU", "ЦИУ")
 ];
 
-pub  const LATIN_L2C: [&str; 70] = [
+pub  const LATIN_L2C: &[&str] = &[
   "YO'", "Yo'", "yo'", "YO", "Yo", "yo", "YA", "Ya", "ya", "YE", "Ye", "ye", "YU", "Yu", "yu", "CH", "Ch", "ch", "S'H", "S'h", "s'h", "SH", "Sh", "sh", "A", "a", "B", "b", "D", "d", "F", "f", "G", "g", "H", "h", "I", "i", "J", "j", "K", "k", "L", "l", "M", "m", "N", "n", "O", "o", "P", "p", "Q", "q", "R", "r", "S", "s", "T", "t", "U", "u", "V", "v", "X", "x", "Y", "y", "Z", "z"
 ];
-pub  const CYRILLIC_L2C: [&str; 70] = [
+pub  const CYRILLIC_L2C: &[&str] = &[
   "ЙЎ", "Йў", "йў", "Ё", "Ё", "ё", "Я", "Я", "я", "Е", "Е", "е", "Ю", "Ю", "ю", "Ч", "Ч", "ч", "СҲ", "Сҳ", "сҳ", "Ш", "Ш", "ш", "А", "а", "Б", "б", "Д", "д", "Ф", "ф", "Г", "г", "Ҳ", "ҳ", "И", "и", "Ж", "ж", "К", "к", "Л", "л", "М", "м", "Н", "н", "О", "о", "П", "п", "Қ", "қ", "Р", "р", "С", "с", "Т", "т", "У", "у", "В", "в", "Х", "х", "Й", "й", "З", "з"
 ];
 
-pub  const CYRILLIC_C2L: [&str; 81] = [
+pub  const CYRILLIC_C2L: &[&str] = &[
   "ЕЪ", "Еъ", "еъ", "СҲ", "Сҳ", "сҳ", "ЪЮ", "ъю", "ЬЮ", "ью", "ЬО", "ьо", "ЬЕ", "ье", "ЬЁ", "ьё", "ЪЕ", "ъе", "ЪЁ", "ъё", "А", "а", "Б", "б", "В", "в", "Г", "г", "Д", "д", "ё", "Ж", "ж", "З", "з", "И", "и", "Й", "й", "К", "к", "Л", "л", "М", "м", "Н", "н", "О", "о", "П", "п", "Р", "р", "С", "с", "Т", "т", "У", "у", "Ф", "ф", "Х", "х", "ч", "ш", "Э", "э", "ю", "я", "Ў", "ў", "Қ", "қ", "Ғ", "ғ", "Ҳ", "ҳ", "Ъ", "ъ", "Ь", "ь"
 ];
-pub  const LATIN_C2L: [&str; 81] = [
+pub  const LATIN_C2L: &[&str] = &[
   "Eʼ", "Eʼ", "eʼ", "SʼH", "Sʼh", "sʼh", "ʼYU", "ʼyu", "YU", "yu", "YO", "yo", "YE", "ye", "YO", "yo", "YE", "ye", "YO", "yo", "A", "a", "B", "b", "V", "v", "G", "g", "D", "d", "yo", "J", "j", "Z", "z", "I", "i", "Y", "y", "K", "k", "L", "l", "M", "m", "N", "n", "O", "o", "P", "p", "R", "r", "S", "s", "T", "t", "U", "u", "F", "f", "X", "x", "ch", "sh", "E", "e", "yu", "ya", "Oʻ", "oʻ", "Q", "q", "Gʻ", "gʻ", "H", "h", "ʼ", "ʼ", "", ""
 ];
 

@@ -5,20 +5,20 @@ use crate::utils;
 pub fn to_cyrillic(text: String) -> String {
     let mut input = text;
 
-    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_CYR));
+    input = korrektor_utils::replace_pairs(&input, constants::TO_CYR);
 
     let re = regex::Regex::new("([a-zA-Zа-яА-ЯўқғҳЎҚҒҲʼʻ?!.0-9])(“|”|\")").unwrap();
     input = re.replace_all(&input, "$1»").as_ref().to_string();
 
-    input = korrektor_utils::replace_pairs(&input, Box::new(constants::PRE_RETRANSLIT));
+    input = korrektor_utils::replace_pairs(&input, constants::PRE_RETRANSLIT);
 
     // replace constant words from constants::RETRANSLIT
     input = retransliterate(&input);
 
-    input = korrektor_utils::replace_pairs(&input, Box::new(constants::POST_RETRANSLIT));
-    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_CYR_SUB));
-    input = replace_letters(&input, Box::new(constants::LATIN_L2C), Box::new(constants::CYRILLIC_L2C));
-    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_CYR_CORRECT));
+    input = korrektor_utils::replace_pairs(&input, constants::POST_RETRANSLIT);
+    input = korrektor_utils::replace_pairs(&input, constants::TO_CYR_SUB);
+    input = replace_letters(&input, constants::LATIN_L2C, constants::CYRILLIC_L2C);
+    input = korrektor_utils::replace_pairs(&input, constants::TO_CYR_CORRECT);
 
     input
 }
@@ -26,11 +26,11 @@ pub fn to_cyrillic(text: String) -> String {
 pub fn to_latin(text: String) -> String {
     let mut input = text;
 
-    input = korrektor_utils::replace_pairs(&input, Box::new(constants::PRE_TO_LATIN));
+    input = korrektor_utils::replace_pairs(&input, constants::PRE_TO_LATIN);
 
-    input = replace_letters(&input, Box::new(constants::CYRILLIC_C2L), Box::new(constants::LATIN_C2L));
+    input = replace_letters(&input, constants::CYRILLIC_C2L, constants::LATIN_C2L);
 
-    input = korrektor_utils::replace_pairs(&input, Box::new(constants::TO_LATIN));
+    input = korrektor_utils::replace_pairs(&input, constants::TO_LATIN);
 
     input
 }
@@ -53,7 +53,7 @@ pub fn to(text: String, alphabet: &str) -> String {
     input
 }
 
-fn replace_letters(input: &str, input_alphabet: Box<[&str]>, output_alphabet: Box<[&str]>) -> String {
+fn replace_letters(input: &str, input_alphabet: &[&str], output_alphabet: &[&str]) -> String {
     let mut input = input.to_string();
 
     let mut i = 0;
@@ -76,7 +76,7 @@ fn retransliterate(input: &str) -> String {
         let re = regex::Regex::new(&wrapped).unwrap();
         for cap in re.captures_iter(&text) {
             if cap[0] == cap[0].to_string().to_lowercase() {
-                input = re.replace(&input, replacement).parse().unwrap();
+                input = re.replace(&input, *replacement).parse().unwrap();
             } else if cap[0] == cap[0].to_string().to_uppercase() {
                 input = re.replace(&input, replacement.to_uppercase()).parse().unwrap();
             } else if cap[0] == cap[0].to_title_case() {
