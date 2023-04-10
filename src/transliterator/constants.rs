@@ -46,8 +46,8 @@ pub const TO_CYR_CORRECT: &[(&str, &str)] = &[
 pub const PRE_TO_LATIN: &[(&str, &str)] = &[
   ("\"([^\"]+)\"", "“$1”"),
   ("«([^»]+)»", "“$1”"),
-  ("([ДЗН])ЪЮ", "$1YU"),
-  ("([дзн])ъю", "$1yu"),
+  ("([ДЗН])ЪЮ", "${1}YU"),
+  ("([дзн])ъю", "${1}yu"),
 ];
 
 pub const TO_LATIN: &[(&str, &str)] = &[
@@ -62,19 +62,19 @@ pub const TO_LATIN: &[(&str, &str)] = &[
   ("([A-Z])Я|Я([A-Z])", "$1YA$2"),
   ("Я([a-z])|Я(\\s+)|Я", "Ya$1$2"),
   ("([AOUЕI])Ц([AOUЕI])", "$1TS$2"),
-  ("([aouеi])ц([aouеi])", "$1ts$2"),
+  ("([aouеi])ц([aouеi])", "${1}ts$2"),
   ("Ц", "S"),
   ("ц", "s"),
   ("([^\\w])Е([A-Z])|([AOUEI])Е([A-Z])|^Е([A-Z])", "$1$3YE$2$4$5"),
   ("([^\\w])Е([a-z])|([^\\w])Е([^\\w])|^Е([a-z])|^Е([^\\w])|([^\\w])Е/u", "$1$3$7Ye$2$4$5$6"),
   ("/Е", "E"),
-  ("^е|([^\\w])е|([aouei])е", "$1$2ye"),
+  ("^е|([^\\w])е|([aouei])е", "${2}ye"),
   ("е", "e"),
   ("[ʻʼ'‘’‛′ʽ`]+", "ʼ"),
   ("([go])[ʻ|ʼ|'|‘|’|‛|′|ʽ|`]", "$1‘"),
   ("ʻʼ", "ʻ"),
-  ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR)", "$1-$2"),
-  ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "$1-$2"),
+  ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR)", "${1}-${2}"),
+  ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "${1}-${2}"),
   ("\\bnuqtai nazar", "nuqtayi nazar"),
   ("\\btarjimai hol", "tarjimayi hol"),
 ];

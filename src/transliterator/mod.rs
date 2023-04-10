@@ -106,5 +106,14 @@ mod as_tests {
     fn to_test() {
         assert_eq!(to(String::from("ғозал ҒОЗАЛ Ғозал гелий"), "lat"), String::from("g‘ozal GʼOZAL Gʼozal geliy"));
         assert_eq!(to(String::from("g'ozal G'OZAL G'ozal geliy"), "cyr"), String::from("ғозал ҒОЗАЛ Ғозал гелий"));
+
+        // test TO_LATIN
+        assert_eq!(to(String::from("қаерда"), "lat"), String::from("qayerda"));
+        assert_eq!(to(String::from("қаёрда"), "lat"), String::from("qayorda"));
+        assert_eq!(to(String::from("ёрда"), "lat"), String::from("yorda"));
+        //assert_eq!(to(String::from("13 yanvar"), "cyr"), String::from("13-январ"));
+
+        // test PRE_TO_LATIN
+        assert_eq!(to(String::from("«дзнъю» \"а\" ДЗНЪЮ"), "lat"), String::from("“dznyu” “a” DZNYU"));
     }
 }
