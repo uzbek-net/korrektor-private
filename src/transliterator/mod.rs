@@ -109,10 +109,19 @@ mod as_tests {
 
         // test TO_LATIN
         assert_eq!(to(String::from("қаерда қаёрда ёрда"), "lat"), String::from("qayerda qayorda yorda"));
-        assert_eq!(to(String::from("13 январ 2021 йил"), "lat"), String::from("13-yanvar 2021-yil"));
+        assert_eq!(to(String::from("13 январ 2021 йил bnuqtai nazar nuqtai nazar"), "lat"), String::from("13-yanvar 2021-yil bnuqtai nazar nuqtayi nazar"));
         assert_eq!(to(String::from("аца баер Ша Ë Ёш Ë Чуст Юрт шу гўзал"), "lat"), String::from("atsa bayer Sha Yo Yosh Yo Chust Yurt shu go‘zal"));
 
         // test PRE_TO_LATIN
         assert_eq!(to(String::from("«дзнъю» \"а\" ДЗНЪЮ"), "lat"), String::from("“dznyu” “a” DZNYU"));
+
+        //test TO_CYR
+        assert_eq!(to(String::from("“a MЎJ"), "cyr"), String::from("«а МЎЪЖ"));
+
+        // test TO_CYR_SUB
+        assert_eq!(to(String::from("ʼA Eʼ"), "cyr"), String::from("ЪА ЭЪ"));
+
+        // test TO_CYR_CORRECT
+        assert_eq!(to(String::from("аE аЯна-даа"), "cyr"), String::from("аЭ аЯнадаа"));
     }
 }
