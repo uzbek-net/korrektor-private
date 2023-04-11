@@ -9,10 +9,10 @@ const CORRECT: [(&str, &str); 9] = [
     ("g[ʻʼ'‘’‛′ʽ`]", "g‘"),
     ("O[ʻʼ'‘’‛′ʽ`]", "O‘"),
     ("o[ʻʼ'‘’‛′ʽ`]", "o‘"),
-    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])Яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "$1Янада$2"),
-    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "$1янада$2"),
-    ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR)", "$1-$2"),
-    ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "$1-$2"),
+    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])Яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "${1}Янада${2}"),
+    ("([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])яна-да([^БВГДЕЁЖЗИЙКЛМНПРСТФХЦЧШЪЫЬЭЮЯЎҚҒҲбвгдеёжзийклмнпрстфхцчшъыьэюяўқғҳ])", "${1}янада${2}"),
+    ("(\\d+)\\s+(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr|YANVAR|FEVRAL|MART|APREL|MAY|IYUN|IYUL|AVGUST|SENTYABR|OKTYABR|NOYABR|DEKABR)", "${1}-${2}"),
+    ("(\\d{3,4})\\s+(yil|YIL|y\\.)", "${1}-${2}"),
 ];
 
 
@@ -29,7 +29,7 @@ pub fn remove_modifiers(text: &str) -> String {
     input = re.replace_all(&input, " ").to_string();
 
     re = regex::Regex::new(r"([^a-zA-Z\-‘’])\b").unwrap();
-    input = re.replace_all(&input, "$1").to_string();
+    input = re.replace_all(&input, "${1}").to_string();
 
     input
 }
@@ -43,9 +43,9 @@ pub fn correct(text: &str) -> String {
     };
 
     let re = regex::Regex::new(r"(\d+)-(январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр|ЯНВАР|ФЕВРАЛ|МАРТ|АПРЕЛ|МАЙ|ИЮН|ИЮЛ|АВГУСТ|СЕНТЯБР|ОКТЯБР|НОЯБР|ДЕКАБР)").unwrap();
-    input = re.replace_all(&input, "$1 $2").to_string();
+    input = re.replace_all(&input, "${1} ${2}").to_string();
     let re = regex::Regex::new(r"(\d+)-(йил|ЙИЛ|й\.)").unwrap();
-    input = re.replace_all(&input, "$1 $2").to_string();
+    input = re.replace_all(&input, "${1} ${2}").to_string();
     let re = regex::Regex::new(r"\bnuqtai nazar").unwrap();
     input = re.replace_all(&input, "nuqtayi nazar").to_string();
     let re = regex::Regex::new(r"\btarjimai hol").unwrap();
