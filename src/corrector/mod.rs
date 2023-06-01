@@ -83,7 +83,7 @@ fn check_spelling(text: &str, lang: &str) -> Vec<IspellError> {
         _ => "uz-lat".to_string(),
     };
 
-    let mut checker = match SpellLauncher::new().hunspell().dictionary(language).launch() {
+    let mut checker = match SpellLauncher::new().timeout(500).hunspell().dictionary(language).launch() {
         Ok(checker) => checker,
         Err(_) => panic!("Checker for spelling creation failed!")
     };
