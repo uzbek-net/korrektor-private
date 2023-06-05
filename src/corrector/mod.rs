@@ -75,12 +75,9 @@ fn check_wrapped_text(text: &str, lang: &str) -> Vec<KorrektorBadWord> {
     let re = fancy_regex::Regex::new("([^〈〉](?![^〈]*〉))+").unwrap();
     for capture in re.captures_iter(text) {
 
-        let capture = capture.unwrap();
+        let capture = capture.unwrap()[0].to_string();
 
-        //this cancer slicing is needed to avoid dangling reference to capture
-        let matched_text = &text[capture.get(0).unwrap().start()..capture.get(0).unwrap().end()];
-
-        let correction = check_spelling(matched_text, lang);
+        let correction = check_spelling(&capture, lang);
 
         for rspell_word in correction{
             let korrektor = KorrektorBadWord{
