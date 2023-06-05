@@ -1,7 +1,15 @@
 use regex;
 use fancy_regex;
-use ispell::{IspellError, SpellLauncher};
+use rspell::BadWord;
+use serde::{Deserialize, Serialize};
 use crate::utils;
+
+#[derive(Debug, Serialize, Deserialize, PartialEq)]
+pub struct KorrektorBadWord {
+    word: String,
+    position: usize,
+    suggestions: Vec<String>,
+}
 
 const CORRECT: [(&str, &str); 9] = [
     ("ʻ|ʼ|'|‘|’|‛|′|ʽ|`", "ʼ"),
@@ -54,44 +62,50 @@ pub fn correct(text: &str) -> String {
     input
 }
 
-pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<IspellError> {
+pub fn get_correction_suggestions(text: &str, lang: &str) -> Vec<KorrektorBadWord> {
     // wrap url, mail addresses, and usernames
     let input: String = utils::get_wrapped_text(text);
 
     check_wrapped_text(&input, lang)
 }
 
-fn check_wrapped_text(text: &str, lang: &str) -> Vec<IspellError> {
-    let mut corrections: Vec<IspellError> = vec![];
+fn check_wrapped_text(text: &str, lang: &str) -> Vec<KorrektorBadWord> {
+    let mut corrections: Vec<KorrektorBadWord> = vec![];
 
     let re = fancy_regex::Regex::new("([^〈〉](?![^〈]*〉))+").unwrap();
     for capture in re.captures_iter(text) {
-        let capture = &capture.unwrap()[0].to_string();
 
-        // add spell checker result to corrections
-        let correction = check_spelling(capture, lang);
-        corrections.extend(correction);
+        let capture = capture.unwrap();
+
+        //this cancer slicing is needed to avoid dangling reference to capture
+        let matched_text = &text[capture.get(0).unwrap().start()..capture.get(0).unwrap().end()];
+
+        let correction = check_spelling(matched_text, lang);
+
+        for rspell_word in correction{
+            let korrektor = KorrektorBadWord{
+                word: rspell_word.word.to_string(),
+                suggestions: rspell_word.suggestions,
+                position: rspell_word.offset
+            };
+
+            corrections.push(korrektor);
+        }
     }
 
     corrections
 }
 
-fn check_spelling(text: &str, lang: &str) -> Vec<IspellError> {
+fn check_spelling<'a>(text: &'a str, lang: &str) -> Vec<BadWord<'a>> {
     let language = match lang {
-        "cyr" => "uz-cyr".to_string(),
-        "lat" => "uz-lat".to_string(),
-        _ => "uz-lat".to_string(),
+        "cyr" => "uz-cyr",
+        "lat" => "uz-lat",
+        _ => "uz-lat"
     };
 
-    let mut checker = match SpellLauncher::new().timeout(500).hunspell().dictionary(language).launch() {
-        Ok(checker) => checker,
-        Err(_) => panic!("Checker for spelling creation failed!")
-    };
+    let spell = rspell::Spell::new(language).unwrap();
 
-    match checker.check(text) {
-        Ok(errors) => errors,
-        Err(_) => panic!("Error checking by spell checker failed!")
-    }
+    spell.check(text)
 }
 
 #[cfg(test)]
@@ -110,9 +124,9 @@ mod as_tests {
 
     #[test]
     fn check_latin_test() {
-        let errors_lat: Vec<IspellError> =
-            vec![IspellError {
-                misspelled: "chroyli".to_string(),
+        let errors_lat: Vec<KorrektorBadWord> =
+            vec![KorrektorBadWord {
+                word: "chroyli".to_string(),
                 position: 0,
                 suggestions: vec![
                     "choyli".to_string(),
@@ -123,9 +137,9 @@ mod as_tests {
                     "chiroyi".to_string(),
                     "zichroqli".to_string()],
             }];
-        let errors_cyr: Vec<IspellError> =
-            vec![IspellError {
-                misspelled: "чройли".to_string(),
+        let errors_cyr: Vec<KorrektorBadWord> =
+            vec![KorrektorBadWord {
+                word: "чройли".to_string(),
                 position: 0,
                 suggestions: vec![
                     "чойли".to_string(),
@@ -137,9 +151,9 @@ mod as_tests {
                     "бройлерли".to_string()],
             }];
 
-        assert_eq!(check_spelling("chroyli", "lat"), errors_lat);
-        assert_eq!(check_spelling("chroyli", ""), errors_lat);
-        assert_eq!(check_spelling("чройли", "cyr"), errors_cyr);
+        assert_eq!(check_wrapped_text("chroyli", "lat"), errors_lat);
+        assert_eq!(check_wrapped_text("chroyli", ""), errors_lat);
+        assert_eq!(check_wrapped_text("чройли", "cyr"), errors_cyr);
     }
 
     #[test]
