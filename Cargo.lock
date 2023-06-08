@@ -196,7 +196,7 @@ dependencies = [
 [[package]]
 name = "korrektor-rspell"
 version = "0.1.1"
-source = "git+https://github.com/uzinfocom-org/korrektor-rspell.git#58840d369ca4418bde895e6792bde8efcfcc75c3"
+source = "git+https://github.com/uzinfocom-org/korrektor-rspell.git#12e69da98a460bb15dc76b2a0d1cc0949b927c57"
 dependencies = [
  "cc",
  "curl",
