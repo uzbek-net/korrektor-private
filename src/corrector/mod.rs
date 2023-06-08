@@ -1,6 +1,6 @@
 use regex;
 use fancy_regex;
-use rspell::BadWord;
+use korrektor_rspell::BadWord;
 use serde::{Deserialize, Serialize};
 use crate::utils;
 
@@ -100,7 +100,7 @@ fn check_spelling<'a>(text: &'a str, lang: &str) -> Vec<BadWord<'a>> {
         _ => "uz-lat"
     };
 
-    let spell = rspell::Spell::new(language).unwrap();
+    let spell = korrektor_rspell::Spell::new(language).unwrap();
 
     spell.check(text)
 }

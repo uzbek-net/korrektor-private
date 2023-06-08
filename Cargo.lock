@@ -186,11 +186,26 @@ version = "0.1.0"
 dependencies = [
  "Inflector",
  "fancy-regex",
+ "korrektor-rspell",
  "korrektor-utils",
  "pcre",
  "regex",
- "rspell",
  "serde",
+]
+
+[[package]]
+name = "korrektor-rspell"
+version = "0.1.1"
+source = "git+https://github.com/uzinfocom-org/korrektor-rspell.git#d40fbe976dc1358800d96a2c0d51c4a11aff29f3"
+dependencies = [
+ "cc",
+ "curl",
+ "directories",
+ "encoding_rs",
+ "log",
+ "serde",
+ "toml",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -340,22 +355,6 @@ name = "regex-syntax"
 version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "436b050e76ed2903236f032a59761c1eb99e1b0aead2c257922771dab1fc8c78"
-
-[[package]]
-name = "rspell"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67757c24f1d323dad22e92fb9953261085c9ef99eb41675fbb7af5fbc5fa6a88"
-dependencies = [
- "cc",
- "curl",
- "directories",
- "encoding_rs",
- "log",
- "serde",
- "toml",
- "unicode-segmentation",
-]
 
 [[package]]
 name = "schannel"
