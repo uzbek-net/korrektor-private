@@ -20,7 +20,7 @@ jobs:
         run: sudo apt -y install hunspell ispell aspell
 
       - name: Install datasets
-        run: sudo rm -rf /usr/share/hunspell && sudo cp -R ./data /usr/share/hunspell
+        run: sudo rm -rf /usr/share/hunspell && sudo cp -R ./dicts /usr/share/hunspell
 
       - name: List all datasets
         run: ls -la /usr/share/hunspell
