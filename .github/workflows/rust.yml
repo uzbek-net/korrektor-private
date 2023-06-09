@@ -13,8 +13,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      KORREKTOR_DICT: ${{ github.workspace }}/dicts
+
     steps:
       - uses: actions/checkout@v3
+
+      - name: Show KORREKTOR_DICT
+        run: echo ${{ KORREKTOR_DICT }}
 
       - name: Install spell checkers
         run: sudo apt -y install hunspell ispell aspell
