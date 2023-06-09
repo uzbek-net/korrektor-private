@@ -6,7 +6,7 @@ use crate::utils;
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 pub struct KorrektorBadWord {
-    mispspelled: String,
+    misspelled: String,
     position: usize,
     suggestions: Vec<String>,
 }
@@ -81,7 +81,7 @@ fn check_wrapped_text(text: &str, lang: &str) -> Vec<KorrektorBadWord> {
 
         for rspell_word in correction{
             let korrektor = KorrektorBadWord{
-                mispspelled: rspell_word.word.to_string(),
+                misspelled: rspell_word.word.to_string(),
                 suggestions: rspell_word.suggestions,
                 position: rspell_word.offset
             };
@@ -123,7 +123,7 @@ mod as_tests {
     fn check_latin_test() {
         let errors_lat: Vec<KorrektorBadWord> =
             vec![KorrektorBadWord {
-                mispspelled: "chroyli".to_string(),
+                misspelled: "chroyli".to_string(),
                 position: 0,
                 suggestions: vec![
                     "choyli".to_string(),
@@ -136,7 +136,7 @@ mod as_tests {
             }];
         let errors_cyr: Vec<KorrektorBadWord> =
             vec![KorrektorBadWord {
-                mispspelled: "чройли".to_string(),
+                misspelled: "чройли".to_string(),
                 position: 0,
                 suggestions: vec![
                     "чойли".to_string(),
