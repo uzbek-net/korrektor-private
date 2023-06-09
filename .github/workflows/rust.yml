@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
-      - name: Show KORREKTOR_DICT
-        run: echo ${{ KORREKTOR_DICT }}
+      - name: Show folder
+        run: echo ${{ github.workspace }}
 
       - name: Install spell checkers
         run: sudo apt -y install hunspell ispell aspell
